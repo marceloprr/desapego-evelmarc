@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar anúncios — Desapego</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0f172a;
+            --navy-light: #1e293b;
+            --cream: #faf8f5;
+            --paper: #fff;
+            --red: #bf2431;
+            --blue: #1d4ed8;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --ok: #15803d;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--cream);
+            color: var(--navy);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+        .wrap { max-width: 900px; margin: 0 auto; padding: 24px 18px 60px; }
+        header {
+            border-bottom: 3px solid var(--navy);
+            padding-bottom: 20px;
+            margin-bottom: 28px;
+        }
+        header h1 {
+            font-family: 'Libre Baskerville', Georgia, serif;
+            font-size: 1.5rem;
+        }
+        header p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+        header a { color: var(--blue); }
+        .gate {
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 28px;
+            background: var(--paper);
+            border: 1px solid var(--border);
+        }
+        .gate h2 { font-size: 1.1rem; margin-bottom: 14px; }
+        .gate input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            font-size: 1rem;
+        }
+        .gate button {
+            width: 100%;
+            padding: 12px;
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .gate button:hover { background: var(--navy-light); }
+        .hidden { display: none !important; }
+        .panel {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+        .panel h2 {
+            font-family: 'Libre Baskerville', Georgia, serif;
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+        }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .check-row input { width: auto; }
+        .image-upload {
+            border: 2px dashed var(--border);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .image-upload:hover { border-color: var(--blue); background: #f8fafc; }
+        .image-upload.dragover { border-color: var(--ok); background: #f0fdf4; }
+        #imageInput { display: none; }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+        .preview-item {
+            position: relative;
+            padding-top: 100%;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .preview-item img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .remove-image {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 50%;
+            background: var(--red);
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            z-index: 2;
+        }
+        .preview-item.is-cover {
+            outline: 3px solid #0a3161;
+            outline-offset: -3px;
+        }
+        .btn-cover {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 4px;
+            border: none;
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(10, 49, 97, 0.92);
+            color: #fff;
+        }
+        .btn-cover:hover { background: #0a3161; }
+        .btn-cover.is-active { background: #b22234; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            padding: 12px 22px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .btn-primary { background: var(--navy); color: #fff; }
+        .btn-primary:hover { background: var(--navy-light); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--navy); }
+        .list { display: flex; flex-direction: column; gap: 12px; }
+        .row {
+            display: grid;
+            grid-template-columns: 72px 1fr auto;
+            gap: 14px;
+            align-items: center;
+            padding: 14px;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+        .row.inactive { opacity: 0.55; background: #f8fafc; }
+        .row img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+        .row-info h3 { font-size: 0.95rem; margin-bottom: 4px; }
+        .row-info .meta { font-size: 0.8rem; color: var(--muted); }
+        .row-actions { display: flex; flex-direction: column; gap: 6px; }
+        .row-actions button {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .row-actions button:hover { background: #f1f5f9; }
+        .row-actions .danger { color: var(--red); border-color: #fecaca; }
+        .row-actions button.btn-copy-link {
+            color: var(--blue);
+            border-color: #bfdbfe;
+            font-weight: 600;
+        }
+        .row-actions button.btn-copy-link:hover { background: #eff6ff; }
+        .toast-admin {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            z-index: 5000;
+            padding: 10px 20px;
+            background: var(--navy);
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+        }
+        .toast-admin.is-on {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 2px 8px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .badge-on { background: #dcfce7; color: #166534; }
+        .badge-off { background: #fee2e2; color: #991b1b; }
+        .badge-sold { background: #fef3c7; color: #92400e; }
+        .badge-destaque { background: linear-gradient(135deg, #fde68a, #fbbf24); color: #78350f; font-weight: 700; }
+        .row.sold:not(.inactive) { box-shadow: inset 3px 0 0 #d97706; }
+        footer.site-footer {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 18px 32px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+        footer.site-footer a { color: var(--blue); }
+        footer.site-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1>Gerenciar anúncios</h1>
+            <p>Crie, edite, ative/desative ou exclua itens. O WhatsApp dos interessados é sempre o seu número cadastrado. · <a href="index.html">Ver página pública</a> · <a href="indicar.html">Página para quem indica</a> (gerar links com <code>referer</code>)</p>
+        </header>
+
+        <div id="gatePanel" class="gate">
+            <h2>Digite a senha</h2>
+            <input type="password" id="gatePassword" placeholder="Senha" autocomplete="current-password">
+            <button type="button" id="gateBtn">Entrar</button>
+            <p class="hint" style="margin-top:12px;">A sessão vale até você fechar esta aba.</p>
+        </div>
+
+        <div id="editorMain" class="hidden">
+            <section class="panel" id="formPanel">
+                <h2 id="formHeading">Novo anúncio</h2>
+                <form id="adForm" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="title">Título</label>
+                        <input type="text" id="title" placeholder="Ex.: Mesa de escritório IKEA — seminova" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Preço (real)</label>
+                        <input type="text" id="price" name="price" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off" required>
+                        <p class="hint">Só números: cada dígito entra nos centavos (como em maquininha). Ex.: <strong>45000</strong> vira <strong>R$ 450,00</strong>; <strong>1990</strong> vira <strong>R$ 19,90</strong>.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Descrição</label>
+                        <textarea id="description" placeholder="Estado, medidas, bairro para retirada…" required></textarea>
+                    </div>
+                    <div class="check-row">
+                        <input type="checkbox" id="activeCheck" checked>
+                        <label for="activeCheck" style="margin:0;font-weight:500;">Aparecer na página pública</label>
+                    </div>
+                    <div class="check-row">
+                        <input type="checkbox" id="soldCheck">
+                        <label for="soldCheck" style="margin:0;font-weight:500;">Marcar como vendido</label>
+                    </div>
+                    <p class="hint" style="margin-top:-8px;margin-bottom:18px;">Vendido: some da vitrine; quem abrir o link direto vê um aviso amigável.</p>
+                    <div class="form-group">
+                        <label for="prioridadeInput">Prioridade (número)</label>
+                        <input type="number" id="prioridadeInput" min="0" max="999" step="1" value="0" inputmode="numeric">
+                        <p class="hint">Quanto <strong>maior</strong>, mais acima na lista <strong>dentro do mesmo grupo</strong> (com ou sem destaque). Ex.: 10 aparece antes de 3.</p>
+                    </div>
+                    <div class="check-row">
+                        <input type="checkbox" id="destaqueCheck">
+                        <label for="destaqueCheck" style="margin:0;font-weight:500;">Destaque na vitrine</label>
+                    </div>
+                    <p class="hint" style="margin-top:-8px;margin-bottom:18px;">Itens em destaque aparecem <strong>antes</strong> dos demais e levam um ícone especial no card.</p>
+                    <div id="editLinkRow" class="form-group hidden">
+                        <label for="editLinkUrl">Link direto na vitrine (sem indicação)</label>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" id="editLinkUrl" readonly aria-readonly="true" style="flex:1;min-width:200px;font-size:0.85rem;background:#f8fafc;">
+                            <button type="button" class="btn btn-ghost" id="editLinkCopy">Copiar</button>
+                        </div>
+                        <p class="hint">Quem indica usa <a href="indicar.html">indicar.html</a> para incluir o nome no link.</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Fotos</label>
+                        <p class="hint" style="margin-bottom:10px;">Várias fotos por anúncio. Clique em <strong>Capa</strong> na miniatura que deve aparecer primeiro na vitrine.</p>
+                        <div class="image-upload" id="uploadArea">Clique ou arraste imagens aqui (várias de uma vez)</div>
+                        <input type="file" id="imageInput" accept="image/*" multiple>
+                        <div id="previewGrid" class="preview-grid"></div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-primary" id="submitBtn">Publicar anúncio</button>
+                        <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn">Cancelar edição</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2>Todos os anúncios</h2>
+                <div id="listContainer" class="list"><p class="hint">Carregando…</p></div>
+            </section>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Área administrativa: ao entrar, uma marca de sessão fica no <strong>armazenamento da aba</strong> (sessionStorage) até você fechar o navegador. Os anúncios são guardados no Firebase (Google). Não usamos cookies de publicidade. Dados pessoais tratados conforme a LGPD (Lei nº 13.709/2018). <a href="index.html">Vitrine pública</a> · <a href="indicar.html">Página para quem indica</a></p>
+    </footer>
+
+    <div id="adminToast" class="toast-admin" role="status" aria-live="polite">Copiado</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD4AsJLWGN-YhcdLIMhelIwnC-jMJAFoy4",
+            authDomain: "desapego-evelmarc.firebaseapp.com",
+            databaseURL: "https://desapego-evelmarc-default-rtdb.firebaseio.com",
+            projectId: "desapego-evelmarc",
+            storageBucket: "desapego-evelmarc.firebasestorage.app",
+            messagingSenderId: "90675352946",
+            appId: "1:90675352946:web:498763512f3be1193ef9eb",
+            measurementId: "G-K5BEJ4P9SR"
+        };
+
+        const ADMIN_PASSWORD = 'marcevel';
+        const WHATSAPP_NUMBER = '5511999343464';
+        const SESSION_KEY = 'desapego_listings_unlocked';
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const MAX_PHOTOS = 24;
+
+        let ads = [];
+        let currentImages = [];
+        let coverIndex = 0;
+        let editingId = null;
+
+        function orderedGallery(imgs, cIdx) {
+            if (!Array.isArray(imgs) || imgs.length === 0) return [];
+            let c = parseInt(cIdx, 10);
+            if (Number.isNaN(c) || c < 0 || c >= imgs.length) c = 0;
+            return [imgs[c], ...imgs.slice(0, c), ...imgs.slice(c + 1)];
+        }
+
+        /** Valor em centavos → "R$ 1.234,56" */
+        function formatBRLFromCentavos(centavos) {
+            let c = Math.max(0, Math.floor(Number(centavos) || 0));
+            if (c > 999999999999) c = 999999999999;
+            const r = Math.floor(c / 100);
+            const part = c % 100;
+            return 'R$ ' + r.toLocaleString('pt-BR') + ',' + String(part).padStart(2, '0');
+        }
+
+        /** Lê texto salvo (antigo ou já mascarado) e devolve centavos, ou null se não der para interpretar como BRL. */
+        function parseStoredPriceToCentavos(str) {
+            if (str == null || String(str).trim() === '') return null;
+            let s = String(str).trim().replace(/\s/g, '');
+            if (!/\d/.test(s)) return null;
+            s = s.replace(/^R\$\s*/i, '');
+            const comma = s.lastIndexOf(',');
+            if (comma >= 0) {
+                const intPart = s.slice(0, comma).replace(/\./g, '').replace(/\D/g, '');
+                const decPart = (s.slice(comma + 1).replace(/\D/g, '') + '00').slice(0, 2);
+                return parseInt(intPart || '0', 10) * 100 + parseInt(decPart || '0', 10);
+            }
+            const only = s.replace(/\./g, '').replace(/\D/g, '');
+            if (only === '') return null;
+            if (/^\d+$/.test(only)) return parseInt(only, 10) * 100;
+            return null;
+        }
+
+        function bindPriceMask() {
+            const el = document.getElementById('price');
+            if (!el) return;
+            el.addEventListener('input', () => {
+                const digits = el.value.replace(/\D/g, '');
+                if (digits === '') {
+                    el.value = '';
+                    return;
+                }
+                el.value = formatBRLFromCentavos(parseInt(digits, 10));
+            });
+        }
+
+        const gatePanel = document.getElementById('gatePanel');
+        const editorMain = document.getElementById('editorMain');
+
+        function isUnlocked() {
+            return sessionStorage.getItem(SESSION_KEY) === '1';
+        }
+
+        function setUnlocked() {
+            sessionStorage.setItem(SESSION_KEY, '1');
+        }
+
+        function showMain() {
+            gatePanel.classList.add('hidden');
+            editorMain.classList.remove('hidden');
+        }
+
+        document.getElementById('gateBtn').addEventListener('click', () => {
+            const p = document.getElementById('gatePassword').value;
+            if (p !== ADMIN_PASSWORD) {
+                alert('Senha incorreta.');
+                return;
+            }
+            setUnlocked();
+            showMain();
+        });
+
+        document.getElementById('gatePassword').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('gateBtn').click();
+        });
+
+        if (isUnlocked()) showMain();
+
+        bindPriceMask();
+
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const previewGrid = document.getElementById('previewGrid');
+
+        uploadArea.addEventListener('click', () => imageInput.click());
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        imageInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+        function compressDataUrl(dataUrl, maxW, quality) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        let w = img.width, h = img.height;
+                        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+                        const c = document.createElement('canvas');
+                        c.width = w; c.height = h;
+                        c.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(c.toDataURL('image/jpeg', quality));
+                    } catch (err) { reject(err); }
+                };
+                img.onerror = () => reject(new Error('imagem inválida'));
+                img.src = dataUrl;
+            });
+        }
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                if (currentImages.length >= MAX_PHOTOS) {
+                    alert('Limite de ' + MAX_PHOTOS + ' fotos por anúncio.');
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Imagem muito grande (máx. 5 MB).');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    if (currentImages.length >= MAX_PHOTOS) return;
+                    try {
+                        const compressed = await compressDataUrl(ev.target.result, 1280, 0.82);
+                        currentImages.push(compressed);
+                    } catch {
+                        currentImages.push(ev.target.result);
+                    }
+                    renderPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPreview() {
+            if (coverIndex >= currentImages.length) coverIndex = Math.max(0, currentImages.length - 1);
+            previewGrid.innerHTML = currentImages.map((img, i) => `
+                <div class="preview-item ${i === coverIndex ? 'is-cover' : ''}">
+                    <img src="${img}" alt="Pré-visualização">
+                    <button type="button" class="remove-image" onclick="window._removeImg(${i})">×</button>
+                    <button type="button" class="btn-cover ${i === coverIndex ? 'is-active' : ''}" onclick="window._setCover(${i})">${i === coverIndex ? 'Capa' : 'Usar como capa'}</button>
+                </div>
+            `).join('');
+        }
+
+        window._setCover = function(i) {
+            coverIndex = i;
+            renderPreview();
+        };
+
+        window._removeImg = function(i) {
+            currentImages.splice(i, 1);
+            if (coverIndex >= currentImages.length) coverIndex = Math.max(0, currentImages.length - 1);
+            else if (i < coverIndex) coverIndex--;
+            renderPreview();
+        };
+
+        function resetForm() {
+            editingId = null;
+            coverIndex = 0;
+            document.getElementById('adForm').reset();
+            document.getElementById('activeCheck').checked = true;
+            document.getElementById('soldCheck').checked = false;
+            document.getElementById('prioridadeInput').value = '0';
+            document.getElementById('destaqueCheck').checked = false;
+            currentImages = [];
+            renderPreview();
+            document.getElementById('formHeading').textContent = 'Novo anúncio';
+            document.getElementById('submitBtn').textContent = 'Publicar anúncio';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            updateEditLinkUi();
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        function escapeHtml(t) {
+            if (t == null) return '';
+            const d = document.createElement('div');
+            d.textContent = t;
+            return d.innerHTML;
+        }
+
+        function buildPublicAnuncioUrl(firebaseId) {
+            try {
+                const u = new URL('/', window.location.origin);
+                u.searchParams.set('anuncio', firebaseId);
+                return u.toString();
+            } catch (e) {
+                return window.location.origin + '/?anuncio=' + encodeURIComponent(firebaseId);
+            }
+        }
+
+        async function copyToClipboardAdmin(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+            const toast = document.getElementById('adminToast');
+            if (toast) {
+                toast.classList.add('is-on');
+                clearTimeout(toast._t);
+                toast._t = setTimeout(() => toast.classList.remove('is-on'), 2000);
+            }
+        }
+
+        function updateEditLinkUi() {
+            const row = document.getElementById('editLinkRow');
+            const inp = document.getElementById('editLinkUrl');
+            if (!row || !inp) return;
+            if (editingId) {
+                row.classList.remove('hidden');
+                inp.value = buildPublicAnuncioUrl(editingId);
+            } else {
+                row.classList.add('hidden');
+                inp.value = '';
+            }
+        }
+
+        window._copyAdLink = function(firebaseId) {
+            if (!firebaseId) return;
+            copyToClipboardAdmin(buildPublicAnuncioUrl(firebaseId));
+        };
+
+        function isActive(ad) {
+            return ad.active !== false;
+        }
+
+        function isSold(ad) {
+            if (!ad) return false;
+            const v = ad.sold;
+            if (v === true || v === 1) return true;
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return t === 'true' || t === '1' || t === 'yes';
+            }
+            return false;
+        }
+
+        function isDestaque(ad) {
+            if (!ad) return false;
+            const v = ad.destaque;
+            if (v === true || v === 1) return true;
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return t === 'true' || t === '1' || t === 'yes';
+            }
+            return false;
+        }
+
+        function prioridadeNum(ad) {
+            const n = Number(ad && ad.prioridade);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function sortAdsByDestaquePrioridade(list) {
+            list.sort((a, b) => {
+                const da = isDestaque(a) ? 1 : 0;
+                const db = isDestaque(b) ? 1 : 0;
+                if (db !== da) return db - da;
+                const pa = prioridadeNum(a);
+                const pb = prioridadeNum(b);
+                if (pb !== pa) return pb - pa;
+                return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+        }
+
+        function loadAds() {
+            database.ref('ads').on('value', (snap) => {
+                ads = [];
+                const data = snap.val();
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        ads.push({ ...data[key], firebaseId: key });
+                    });
+                    sortAdsByDestaquePrioridade(ads);
+                }
+                renderList();
+            });
+        }
+
+        function renderList() {
+            const el = document.getElementById('listContainer');
+            if (ads.length === 0) {
+                el.innerHTML = '<p class="hint">Nenhum anúncio ainda.</p>';
+                return;
+            }
+            el.innerHTML = ads.map(ad => {
+                const imgs = Array.isArray(ad.images) ? ad.images : [];
+                const thumb = (orderedGallery(imgs, ad.coverIndex)[0]) || '';
+                const active = isActive(ad);
+                const sold = isSold(ad);
+                const dest = isDestaque(ad);
+                const pri = prioridadeNum(ad);
+                const price = ad.price != null && String(ad.price).trim() !== '' ? escapeHtml(String(ad.price).trim()) : '—';
+                const title = escapeHtml(ad.title || '(sem título)');
+                return `
+                    <div class="row ${active ? '' : 'inactive'} ${sold ? 'sold' : ''}">
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Miniatura">` : '<div></div>'}
+                        <div class="row-info">
+                            <h3>${title}
+                                <span class="badge ${active ? 'badge-on' : 'badge-off'}">${active ? 'Ativo' : 'Oculto'}</span>
+                                ${sold ? '<span class="badge badge-sold">Vendido</span>' : ''}
+                                ${dest ? '<span class="badge badge-destaque">Destaque</span>' : ''}
+                            </h3>
+                            <div class="meta">Prioridade ${pri} · ${price}</div>
+                        </div>
+                        <div class="row-actions">
+                            <button type="button" class="btn-copy-link" data-aid="${escapeHtml(ad.firebaseId)}">Copiar link</button>
+                            <button type="button" onclick="window._editAd('${ad.firebaseId}')">Editar</button>
+                            <button type="button" onclick="window._toggleSold('${ad.firebaseId}')">${sold ? 'Desmarcar vendido' : 'Marcar vendido'}</button>
+                            <button type="button" onclick="window._toggle('${ad.firebaseId}')">${active ? 'Desativar' : 'Ativar'}</button>
+                            <button type="button" class="danger" onclick="window._delete('${ad.firebaseId}')">Excluir</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window._editAd = function(id) {
+            if (!isUnlocked()) return;
+            const ad = ads.find(a => a.firebaseId === id);
+            if (!ad) return;
+            editingId = id;
+            document.getElementById('title').value = ad.title || '';
+            const cents = parseStoredPriceToCentavos(ad.price);
+            document.getElementById('price').value = cents != null ? formatBRLFromCentavos(cents) : (ad.price != null ? String(ad.price) : '');
+            document.getElementById('description').value = ad.description || '';
+            document.getElementById('activeCheck').checked = isActive(ad);
+            document.getElementById('soldCheck').checked = isSold(ad);
+            document.getElementById('prioridadeInput').value = String(prioridadeNum(ad));
+            document.getElementById('destaqueCheck').checked = isDestaque(ad);
+            currentImages = Array.isArray(ad.images) ? [...ad.images] : [];
+            let ci = parseInt(ad.coverIndex, 10);
+            if (Number.isNaN(ci) || ci < 0 || ci >= currentImages.length) ci = 0;
+            coverIndex = ci;
+            renderPreview();
+            document.getElementById('formHeading').textContent = 'Editar anúncio';
+            document.getElementById('submitBtn').textContent = 'Salvar alterações';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            updateEditLinkUi();
+            document.getElementById('formPanel').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window._toggle = async function(id) {
+            if (!isUnlocked()) return;
+            const ad = ads.find(a => a.firebaseId === id);
+            if (!ad) return;
+            const next = !isActive(ad);
+            try {
+                await database.ref('ads/' + id).update({ active: next });
+            } catch (e) {
+                alert('Erro: ' + (e.message || e));
+            }
+        };
+
+        window._toggleSold = async function(id) {
+            if (!isUnlocked()) return;
+            const ad = ads.find(a => a.firebaseId === id);
+            if (!ad) return;
+            const next = !isSold(ad);
+            try {
+                await database.ref('ads/' + id).update({ sold: next });
+            } catch (e) {
+                alert('Erro: ' + (e.message || e));
+            }
+        };
+
+        window._delete = async function(id) {
+            if (!isUnlocked()) return;
+            if (!confirm('Excluir este anúncio permanentemente?')) return;
+            try {
+                await database.ref('ads/' + id).remove();
+                if (editingId === id) resetForm();
+            } catch (e) {
+                alert('Erro: ' + (e.message || e));
+            }
+        };
+
+        document.getElementById('listContainer').addEventListener('click', function(e) {
+            const b = e.target.closest('button.btn-copy-link[data-aid]');
+            if (!b || !isUnlocked()) return;
+            const id = b.getAttribute('data-aid');
+            if (id) window._copyAdLink(id);
+        });
+
+        document.getElementById('editLinkCopy').addEventListener('click', function() {
+            if (!isUnlocked()) return;
+            const inp = document.getElementById('editLinkUrl');
+            if (inp && inp.value) copyToClipboardAdmin(inp.value);
+        });
+
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            if (!isUnlocked()) {
+                alert('Digite a senha para entrar primeiro.');
+                return;
+            }
+
+            const titleEl = document.getElementById('title');
+            const priceEl = document.getElementById('price');
+            const descEl = document.getElementById('description');
+
+            if (!titleEl.value.trim() || !descEl.value.trim()) {
+                alert('Preencha título e descrição.');
+                return;
+            }
+
+            const priceCents = parseStoredPriceToCentavos(priceEl.value);
+            if (priceCents == null || priceCents <= 0) {
+                alert('Informe um preço válido em reais (use só números no campo).');
+                return;
+            }
+
+            if (currentImages.length === 0) {
+                alert('Adicione pelo menos uma foto.');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            const prevText = btn.textContent;
+            btn.textContent = 'Salvando…';
+
+            const ci = Math.max(0, Math.min(coverIndex, currentImages.length - 1));
+            let pri = parseInt(document.getElementById('prioridadeInput').value, 10);
+            if (Number.isNaN(pri)) pri = 0;
+            pri = Math.max(0, Math.min(999, pri));
+            const payload = {
+                title: titleEl.value.trim(),
+                price: formatBRLFromCentavos(priceCents),
+                description: descEl.value.trim(),
+                images: currentImages,
+                coverIndex: ci,
+                whatsapp: WHATSAPP_NUMBER,
+                active: document.getElementById('activeCheck').checked,
+                sold: document.getElementById('soldCheck').checked,
+                prioridade: pri,
+                destaque: document.getElementById('destaqueCheck').checked
+            };
+
+            try {
+                if (editingId) {
+                    const existing = ads.find(a => a.firebaseId === editingId) || {};
+                    payload.timestamp = existing.timestamp || Date.now();
+                    payload.updatedAt = Date.now();
+                    await database.ref('ads/' + editingId).set(payload);
+                    alert('Anúncio atualizado.');
+                } else {
+                    payload.timestamp = Date.now();
+                    await database.ref('ads').push().set(payload);
+                    alert('Anúncio publicado.');
+                }
+                resetForm();
+            } catch (e) {
+                console.error(e);
+                alert('Erro: ' + (e.code ? e.code + ' — ' : '') + (e.message || e));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = prevText;
+            }
+        });
+
+        loadAds();
+    </script>
+</body>
+</html>

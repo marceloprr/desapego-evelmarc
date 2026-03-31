@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerar links de indicação — Desapego SP ZN</title>
+    <meta name="description" content="Monte links para a vitrine com seu nome na indicação (referer).">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --us-blue: #0a3161;
+            --us-blue-soft: #1e4976;
+            --us-red: #b22234;
+            --paper: #ffffff;
+            --bg: #f2f4f8;
+            --ink: #1a2332;
+            --muted: #5c6570;
+            --border: #d8dee6;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+        .usa-strip {
+            height: 8px;
+            background: linear-gradient(90deg, var(--us-red) 0%, var(--us-red) 33.33%, var(--paper) 33.33%, var(--paper) 66.66%, var(--us-blue) 66.66%);
+        }
+        .container { max-width: 720px; margin: 0 auto; padding: 28px 20px 64px; }
+        header {
+            text-align: center;
+            padding: 28px 20px;
+            margin-bottom: 24px;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--us-blue);
+        }
+        header h1 {
+            font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+            font-weight: 700;
+            color: var(--us-blue);
+            margin-bottom: 10px;
+        }
+        header p { font-size: 0.9rem; color: var(--muted); max-width: 520px; margin: 0 auto; }
+        header a { color: var(--us-blue); }
+        .panel {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            padding: 20px 22px;
+            margin-bottom: 22px;
+        }
+        .panel h2 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+        label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+        }
+        .hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+        .loading, .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+        .ad-row {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 14px;
+            align-items: start;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .ad-row:last-child { border-bottom: none; }
+        .ad-row img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+        .ad-row h3 { font-size: 0.95rem; font-weight: 700; color: var(--us-blue); margin-bottom: 4px; }
+        .ad-row .price { font-size: 0.85rem; font-weight: 600; color: var(--us-red); margin-bottom: 10px; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        button {
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--us-blue); color: #fff; }
+        .btn-primary:hover { background: var(--us-blue-soft); }
+        .btn-secondary {
+            background: var(--paper);
+            color: var(--us-blue);
+            border: 1px solid var(--us-blue);
+        }
+        .btn-secondary:hover { background: #e8eef5; }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            z-index: 2000;
+            padding: 10px 20px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+        }
+        .toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+        footer.site-footer {
+            margin-top: 32px;
+            padding: 20px 16px 40px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+        footer.site-footer a { color: var(--us-blue); text-decoration: none; }
+        footer.site-footer a:hover { text-decoration: underline; color: var(--us-red); }
+        footer.site-footer .footer-legal {
+            max-width: 42rem;
+            margin: 12px auto 0;
+            font-size: 0.72rem;
+            font-weight: 400;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+<body>
+    <div class="usa-strip" aria-hidden="true"></div>
+    <div class="container">
+        <header>
+            <h1>Links com sua indicação</h1>
+            <p>Escolha como quer aparecer no site e no WhatsApp (parâmetro <code>referer</code>). Só entram anúncios <strong>ativos</strong>. · <a href="index.html">Voltar à vitrine</a></p>
+        </header>
+
+        <section class="panel">
+            <h2>Seu nome na indicação</h2>
+            <label for="refererInput">Texto que aparece para quem abre o link</label>
+            <input type="text" id="refererInput" placeholder="Ex.: Maria, João da academia, @seuuser" maxlength="120" autocomplete="nickname">
+            <p class="hint">Esse texto é salvo neste aparelho para você não precisar digitar de novo. Quem comprar verá uma faixa na vitrine e a mensagem do WhatsApp incluirá sua indicação.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Anúncios ativos</h2>
+            <div id="adsBox" class="loading">Carregando…</div>
+        </section>
+    </div>
+
+    <footer class="site-footer">
+        <p><a href="index.html">Voltar à vitrine</a></p>
+        <p class="footer-legal">Esta página grava o texto de indicação no <strong>armazenamento local</strong> do seu navegador (localStorage) só para você não precisar digitar de novo. O site usa o Firebase (Google) para listar os anúncios. Não há cookies de publicidade aqui. O tratamento de dados pessoais segue a LGPD (Lei nº 13.709/2018). Dúvidas: contato pelo WhatsApp nos anúncios da vitrine.</p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">Copiado</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD4AsJLWGN-YhcdLIMhelIwnC-jMJAFoy4",
+            authDomain: "desapego-evelmarc.firebaseapp.com",
+            databaseURL: "https://desapego-evelmarc-default-rtdb.firebaseio.com",
+            projectId: "desapego-evelmarc",
+            storageBucket: "desapego-evelmarc.firebasestorage.app",
+            messagingSenderId: "90675352946",
+            appId: "1:90675352946:web:498763512f3be1193ef9eb",
+            measurementId: "G-K5BEJ4P9SR"
+        };
+
+        const REFERER_STORAGE_KEY = 'desapego_referer_nome';
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const refererInput = document.getElementById('refererInput');
+        try {
+            const saved = localStorage.getItem(REFERER_STORAGE_KEY);
+            if (saved) refererInput.value = saved;
+        } catch (e) { /* ignore */ }
+
+        refererInput.addEventListener('change', function() {
+            try {
+                localStorage.setItem(REFERER_STORAGE_KEY, refererInput.value.trim());
+            } catch (e) { /* ignore */ }
+        });
+        refererInput.addEventListener('blur', function() {
+            try {
+                localStorage.setItem(REFERER_STORAGE_KEY, refererInput.value.trim());
+            } catch (e) { /* ignore */ }
+        });
+
+        function formatPrice(ad) {
+            if (ad.price != null && String(ad.price).trim() !== '') return String(ad.price).trim();
+            return 'Sob consulta';
+        }
+
+        function orderedGallery(imgs, coverIndex) {
+            if (!Array.isArray(imgs) || imgs.length === 0) return [];
+            let c = parseInt(coverIndex, 10);
+            if (Number.isNaN(c) || c < 0 || c >= imgs.length) c = 0;
+            return [imgs[c], ...imgs.slice(0, c), ...imgs.slice(c + 1)];
+        }
+
+        function isActive(ad) {
+            return ad.active !== false;
+        }
+
+        function isSold(ad) {
+            if (!ad) return false;
+            const v = ad.sold;
+            if (v === true || v === 1) return true;
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return t === 'true' || t === '1' || t === 'yes';
+            }
+            return false;
+        }
+
+        function isDestaque(ad) {
+            if (!ad) return false;
+            const v = ad.destaque;
+            if (v === true || v === 1) return true;
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return t === 'true' || t === '1' || t === 'yes';
+            }
+            return false;
+        }
+
+        function prioridadeNum(ad) {
+            const n = Number(ad && ad.prioridade);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function sortAdsByDestaquePrioridade(list) {
+            list.sort((a, b) => {
+                const da = isDestaque(a) ? 1 : 0;
+                const db = isDestaque(b) ? 1 : 0;
+                if (db !== da) return db - da;
+                const pa = prioridadeNum(a);
+                const pb = prioridadeNum(b);
+                if (pb !== pa) return pb - pa;
+                return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+        }
+
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        function buildShareUrl(anuncioId, refererText) {
+            try {
+                const u = new URL('/', window.location.origin);
+                u.searchParams.set('anuncio', anuncioId);
+                const r = (refererText || '').trim();
+                if (r) u.searchParams.set('referer', r);
+                return u.toString();
+            } catch (e) {
+                let s = window.location.origin + '/?anuncio=' + encodeURIComponent(anuncioId);
+                const r = (refererText || '').trim();
+                if (r) s += '&referer=' + encodeURIComponent(r);
+                return s;
+            }
+        }
+
+        function buildStatusText(ad, url) {
+            return '📌 ' + (ad.title || 'Anúncio') + '\n💰 ' + formatPrice(ad) + '\n\n' + url;
+        }
+
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+            const toast = document.getElementById('toast');
+            toast.classList.add('is-on');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.remove('is-on'), 2000);
+        }
+
+        function renderAds(ads) {
+            const box = document.getElementById('adsBox');
+            const visible = ads.filter(ad => isActive(ad) && !isSold(ad));
+            sortAdsByDestaquePrioridade(visible);
+            if (visible.length === 0) {
+                box.className = 'empty-state';
+                box.textContent = 'Nenhum anúncio ativo no momento.';
+                return;
+            }
+            box.className = '';
+            box.innerHTML = visible.map(ad => {
+                const imgs = orderedGallery(Array.isArray(ad.images) ? ad.images : [], ad.coverIndex);
+                const thumb = imgs[0] || '';
+                const title = escapeHtml(ad.title || 'Anúncio');
+                const price = escapeHtml(formatPrice(ad));
+                const fid = escapeHtml(ad.firebaseId);
+                return `
+                    <div class="ad-row" data-fid="${fid}">
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="">` : '<div></div>'}
+                        <div>
+                            <h3>${title}</h3>
+                            <div class="price">${price}</div>
+                            <div class="btn-row">
+                                <button type="button" class="btn-primary" data-action="link">Copiar link</button>
+                                <button type="button" class="btn-secondary" data-action="status">Copiar texto (Status)</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.querySelectorAll('.ad-row').forEach(row => {
+                const id = row.getAttribute('data-fid');
+                const ad = visible.find(a => a.firebaseId === id);
+                if (!ad) return;
+                row.querySelector('[data-action="link"]').addEventListener('click', () => {
+                    const ref = refererInput.value.trim();
+                    if (!ref) {
+                        alert('Preencha seu nome ou texto de indicação acima para o link incluir o referer.');
+                        refererInput.focus();
+                        return;
+                    }
+                    copyToClipboard(buildShareUrl(ad.firebaseId, ref));
+                });
+                row.querySelector('[data-action="status"]').addEventListener('click', () => {
+                    const ref = refererInput.value.trim();
+                    if (!ref) {
+                        alert('Preencha seu nome ou texto de indicação acima.');
+                        refererInput.focus();
+                        return;
+                    }
+                    const url = buildShareUrl(ad.firebaseId, ref);
+                    copyToClipboard(buildStatusText(ad, url));
+                });
+            });
+        }
+
+        database.ref('ads').on('value', (snap) => {
+            const data = snap.val();
+            const ads = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    ads.push({ ...data[key], firebaseId: key });
+                });
+                sortAdsByDestaquePrioridade(ads);
+            }
+            renderAds(ads);
+        }, () => {
+            const box = document.getElementById('adsBox');
+            box.className = 'empty-state';
+            box.textContent = 'Não foi possível carregar os anúncios. Tente mais tarde.';
+        });
+    </script>
+</body>
+</html>

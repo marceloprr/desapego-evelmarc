@@ -1,0 +1,1189 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desapego de Tudo — São Paulo ZN</title>
+    <meta name="description" content="Mudança para os EUA. Desapego em São Paulo ZN — Freguesia do Ó e região. Veja anúncios e fale no WhatsApp.">
+    <meta property="og:title" content="Desapego de Tudo — São Paulo ZN">
+    <meta property="og:description" content="Mudança para os EUA. Itens em São Paulo ZN (Freguesia do Ó e região). Contato pelo WhatsApp nos anúncios.">
+    <meta property="og:type" content="website">
+    <meta id="ogUrlMeta" property="og:url" content="">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta inspirada na bandeira dos EUA: azul-marinho, vermelho, branco — uso sóbrio */
+        :root {
+            --us-blue: #0a3161;
+            --us-blue-soft: #1e4976;
+            --us-red: #b22234;
+            --paper: #ffffff;
+            --bg: #f2f4f8;
+            --ink: #1a2332;
+            --muted: #5c6570;
+            --border: #d8dee6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+
+        .usa-strip {
+            height: 8px;
+            background: linear-gradient(90deg, var(--us-red) 0%, var(--us-red) 33.33%, var(--paper) 33.33%, var(--paper) 66.66%, var(--us-blue) 66.66%);
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 20px 64px;
+        }
+
+        header.hero {
+            text-align: center;
+            padding: 32px 24px 28px;
+            margin-bottom: 24px;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--us-blue);
+            box-shadow: 0 1px 3px rgba(10, 49, 97, 0.06);
+        }
+
+        .hero h1 {
+            font-size: clamp(1.65rem, 4vw, 2.1rem);
+            font-weight: 700;
+            color: var(--us-blue);
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .hero .tagline {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--ink);
+            max-width: 480px;
+            margin: 0 auto 8px;
+            line-height: 1.45;
+        }
+
+        .hero .tagline strong {
+            color: var(--us-red);
+            font-weight: 600;
+        }
+
+        .hero .hero-note {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .intro-short {
+            max-width: 560px;
+            margin: 0 auto 32px;
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--ink);
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--us-red);
+        }
+
+        .referral-banner {
+            display: none;
+            max-width: 560px;
+            margin: -12px auto 24px;
+            padding: 12px 16px;
+            font-size: 0.875rem;
+            color: var(--ink);
+            background: #e8eef5;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--us-blue);
+        }
+
+        .referral-banner.is-visible {
+            display: block;
+        }
+
+        .referral-banner strong {
+            color: var(--us-blue);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-align: center;
+            color: var(--us-blue);
+        }
+
+        .section-sub {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 28px;
+        }
+
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .ad-card {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .ad-card:hover {
+            box-shadow: 0 8px 24px rgba(10, 49, 97, 0.1);
+            border-color: #c5cdd8;
+        }
+
+        .ad-card--featured {
+            border-color: #e6c229;
+            box-shadow: 0 4px 18px rgba(234, 179, 8, 0.14);
+        }
+
+        .ad-card--featured:hover {
+            border-color: #ca8a04;
+            box-shadow: 0 8px 26px rgba(234, 179, 8, 0.18);
+        }
+
+        .ad-featured-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 4;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #fcd34d, #ea580c);
+            border: 2px solid #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .ad-featured-badge svg {
+            width: 22px;
+            height: 22px;
+            fill: #fff;
+            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+        }
+
+        .ad-images {
+            position: relative;
+            height: 220px;
+            background: #f1f5f9;
+            cursor: pointer;
+        }
+
+        .ad-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: none;
+        }
+
+        .ad-image.active { display: block; }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--us-blue);
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .carousel-btn:hover {
+            background: var(--us-blue);
+            color: #fff;
+            border-color: var(--us-blue);
+        }
+
+        .carousel-btn:focus-visible {
+            outline: 2px solid var(--us-blue);
+            outline-offset: 2px;
+        }
+
+        .carousel-btn-prev { left: 6px; }
+        .carousel-btn-next { right: 6px; }
+
+        .image-nav {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .image-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.45);
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.15);
+        }
+
+        .image-dot.active { background: #fff; }
+
+        .ad-content { padding: 20px 22px 22px; }
+
+        .ad-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--us-red);
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .ad-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--us-blue);
+            margin-bottom: 10px;
+            line-height: 1.35;
+        }
+
+        .ad-description {
+            color: var(--muted);
+            font-size: 0.875rem;
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+
+        .btn-whatsapp {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: var(--us-blue);
+            color: #fff;
+            border: none;
+            padding: 12px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-whatsapp:hover {
+            background: var(--us-blue-soft);
+        }
+
+        /* “Telefone” em verde WhatsApp (emoji não aceita cor via CSS — usamos SVG) */
+        .btn-whatsapp .wa-phone {
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .btn-whatsapp .wa-ico {
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .ad-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-details {
+            width: 100%;
+            padding: 10px 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--us-blue);
+            background: var(--paper);
+            border: 1px solid var(--us-blue);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-details:hover {
+            background: var(--us-blue);
+            color: #fff;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+            overflow-y: auto;
+        }
+
+        .modal.hidden { display: none; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 35, 50, 0.55);
+        }
+
+        .modal-box {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: min(920px, calc(100vw - 32px));
+            height: min(82vh, 780px);
+            min-height: min(380px, 85vh);
+            max-height: min(90vh, 820px);
+            margin: auto;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--us-blue);
+            box-shadow: 0 16px 48px rgba(10, 49, 97, 0.22);
+            overflow: hidden;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 4;
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--ink);
+            font-size: 1.35rem;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 2px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .modal-close:hover {
+            background: var(--bg);
+        }
+
+        .modal-images {
+            position: relative;
+            flex: 1 1 50%;
+            min-height: 0;
+            width: 100%;
+            background: #eef1f6;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: none;
+        }
+
+        .modal-image.active { display: block; }
+
+        .modal-images .carousel-btn {
+            background: rgba(255, 255, 255, 0.94);
+        }
+
+        .modal-body {
+            flex: 1 1 50%;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 18px 22px 22px;
+        }
+
+        .modal-body .modal-price {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--us-red);
+            margin-bottom: 8px;
+        }
+
+        .modal-body .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--us-blue);
+            margin-bottom: 14px;
+            line-height: 1.35;
+        }
+
+        .modal-body .modal-desc {
+            color: var(--ink);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            margin-bottom: 18px;
+        }
+
+        .anuncio-not-found {
+            max-width: 560px;
+            margin: 0 auto 20px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            color: var(--ink);
+            background: #fff8e6;
+            border: 1px solid #e6c200;
+            border-left: 3px solid #c9a000;
+            line-height: 1.55;
+        }
+
+        .anuncio-not-found.anuncio-sold {
+            background: #fff3a8;
+            border: 1px solid #e6b800;
+            border-left: 4px solid #ca8a04;
+            font-weight: 600;
+            box-shadow: 0 2px 12px rgba(202, 138, 4, 0.2);
+        }
+
+        .hidden { display: none !important; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--ink);
+            background: var(--paper);
+            border: 1px solid var(--border);
+        }
+
+        .empty-state h3 {
+            font-weight: 700;
+            color: var(--us-blue);
+            margin-bottom: 6px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 36px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Texto “Carregando…” sem animar ::after — animar content causa reflow contínuo e scroll instável */
+        .loading::after {
+            content: '…';
+            animation: none;
+        }
+
+        footer.site-footer {
+            margin-top: 36px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        footer.site-footer a {
+            color: var(--us-blue);
+            text-decoration: none;
+        }
+
+        footer.site-footer a:hover {
+            text-decoration: underline;
+            color: var(--us-red);
+        }
+
+        footer.site-footer .footer-legal {
+            max-width: 42rem;
+            margin: 14px auto 0;
+            padding: 0 12px;
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        @media (max-width: 640px) {
+            header.hero { padding: 24px 18px 22px; }
+            .container { padding: 20px 16px 48px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="usa-strip" aria-hidden="true"></div>
+    <div class="container">
+        <header class="hero">
+            <h1>Desapego de Tudo</h1>
+            <p class="tagline">Mudança para os <strong>Estados Unidos</strong> — vendendo o que não vai na viagem.</p>
+            <p class="hero-note">São Paulo ZN — Freguesia do Ó e Região · contato pelo WhatsApp nos anúncios</p>
+        </header>
+
+        <p class="intro-short">Itens da residência com preços de desapego. Consulte os anúncios abaixo e entre em contato pelo WhatsApp.</p>
+
+        <div id="referralBanner" class="referral-banner" role="status" aria-live="polite">
+            <p id="referralBannerLine1"></p>
+        </div>
+
+        <div id="anuncioNotFound" class="anuncio-not-found" role="alert" hidden></div>
+
+        <h2 class="section-title">Anúncios</h2>
+        <p class="section-sub">Valores indicados; retirada em São Paulo.</p>
+
+        <div id="adsContainer" class="loading">Carregando anúncios</div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Obrigado pela visita.</p>
+        <p class="footer-legal">Este site usa o Firebase (Google) para exibir os anúncios. O contato com o vendedor é feito pelo WhatsApp. Não utilizamos cookies de publicidade nem rastreamento de perfil nesta vitrine. Se você abrir um link com indicação (<code>referer</code>), esse texto pode aparecer na página e na mensagem enviada ao WhatsApp. O tratamento de dados pessoais observa a Lei nº 13.709/2018 (LGPD). Para dúvidas sobre seus dados, use o WhatsApp indicado nos anúncios.</p>
+    </footer>
+
+    <div id="detailModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="modalClose" aria-label="Fechar">&times;</button>
+            <div class="modal-images" id="modalImagesWrap"></div>
+            <div class="modal-body">
+                <div class="modal-price" id="modalPrice"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-desc" id="modalDesc"></div>
+                <a href="#" class="btn-whatsapp" id="modalWa" target="_blank" rel="noopener"></a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD4AsJLWGN-YhcdLIMhelIwnC-jMJAFoy4",
+            authDomain: "desapego-evelmarc.firebaseapp.com",
+            databaseURL: "https://desapego-evelmarc-default-rtdb.firebaseio.com",
+            projectId: "desapego-evelmarc",
+            storageBucket: "desapego-evelmarc.firebasestorage.app",
+            messagingSenderId: "90675352946",
+            appId: "1:90675352946:web:498763512f3be1193ef9eb",
+            measurementId: "G-K5BEJ4P9SR"
+        };
+
+        /** WhatsApp do vendedor (só dígitos) */
+        const WHATSAPP_NUMBER = '5511999343464';
+
+        const WHATSAPP_BTN_LABEL = 'Chama no WhatsApp';
+        const WHATSAPP_BTN_INNER_HTML =
+            '<svg class="wa-phone" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false">' +
+            '<path fill="#25d366" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>' +
+            '</svg>' +
+            '<svg class="wa-ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false">' +
+            '<path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>' +
+            '</svg>' +
+            '<span>' + WHATSAPP_BTN_LABEL + '</span>';
+
+        (function initWhatsAppButtonFace() {
+            const w = document.getElementById('modalWa');
+            if (w) {
+                w.setAttribute('aria-label', WHATSAPP_BTN_LABEL);
+                w.innerHTML = WHATSAPP_BTN_INNER_HTML;
+            }
+        })();
+
+        /** Indicação por link: ?referer=nome+ou+identificador+do+ajudante (texto livre) */
+        function sanitizeRefParam(s, maxLen) {
+            return String(s || '')
+                .replace(/[\r\n\x00\u202e]/g, ' ')
+                .trim()
+                .slice(0, maxLen);
+        }
+
+        let REF_REFERER = '';
+        (function readReferralParams() {
+            const p = new URLSearchParams(window.location.search);
+            REF_REFERER = sanitizeRefParam(p.get('referer'), 160);
+        })();
+
+        /** Aceita qualquer chave válida de RTDB (exceto . # $ [ ] / e controles). O spread ...data[key] não pode sobrescrever firebaseId. */
+        function sanitizeAnuncioId(s) {
+            if (s == null || s === '') return '';
+            let t = String(s).trim().slice(0, 768);
+            try {
+                t = decodeURIComponent(t.replace(/\+/g, ' '));
+            } catch (e) { /* manter t */ }
+            t = t.trim().slice(0, 768);
+            if (!t) return '';
+            if (/[\r\n\x00.#$\[\]\/]/.test(t)) return '';
+            return t;
+        }
+
+        const pendingAnuncioId = sanitizeAnuncioId(new URLSearchParams(window.location.search).get('anuncio'));
+        let anuncioQueryHandled = false;
+
+        const DEFAULT_PAGE_TITLE = 'Desapego de Tudo — São Paulo ZN';
+        const DEFAULT_OG_TITLE = 'Desapego de Tudo — São Paulo ZN';
+        const DEFAULT_OG_DESCRIPTION = 'Mudança para os EUA. Itens em São Paulo ZN (Freguesia do Ó e região). Contato pelo WhatsApp nos anúncios.';
+
+        (function initDefaultOgUrl() {
+            const el = document.getElementById('ogUrlMeta');
+            if (!el) return;
+            try {
+                const u = new URL(window.location.href);
+                u.search = '';
+                u.hash = '';
+                el.setAttribute('content', u.toString());
+            } catch (e) { /* ignore */ }
+        })();
+
+        function setOrCreateMeta(attrName, key, value) {
+            let el = document.querySelector('meta[' + attrName + '="' + key + '"]');
+            if (!el) {
+                el = document.createElement('meta');
+                el.setAttribute(attrName, key);
+                document.head.appendChild(el);
+            }
+            el.setAttribute('content', value);
+        }
+
+        function buildAnuncioShareUrl(firebaseId) {
+            try {
+                const path = window.location.pathname || '/';
+                const u = new URL(path, window.location.origin);
+                u.searchParams.set('anuncio', firebaseId);
+                if (REF_REFERER) u.searchParams.set('referer', REF_REFERER);
+                return u.toString();
+            } catch (e) {
+                return window.location.origin + '/?anuncio=' + encodeURIComponent(firebaseId);
+            }
+        }
+
+        function buildWhatsAppMessage(productTitle) {
+            const titulo = (productTitle || 'este item').trim() || 'este item';
+            if (REF_REFERER) {
+                return REF_REFERER + ' me indicou seu desapego e tenho interesse no produto: ' + titulo;
+            }
+            return 'Olá! Vi seu anúncio no desapego: ' + titulo;
+        }
+
+        function referralFingerprint() {
+            return REF_REFERER;
+        }
+
+        (function showReferralBannerIfNeeded() {
+            if (!REF_REFERER) return;
+            const box = document.getElementById('referralBanner');
+            const line1 = document.getElementById('referralBannerLine1');
+            if (!box || !line1) return;
+            line1.textContent = 'Você chegou por indicação de ' + REF_REFERER + '.';
+            box.classList.add('is-visible');
+        })();
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const detailModal = document.getElementById('detailModal');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const modalClose = document.getElementById('modalClose');
+
+        let ads = [];
+        let lastListFingerprint = '';
+
+        function isDestaque(ad) {
+            if (!ad) return false;
+            const v = ad.destaque;
+            if (v === true || v === 1) return true;
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return t === 'true' || t === '1' || t === 'yes';
+            }
+            return false;
+        }
+
+        function prioridadeNum(ad) {
+            const n = Number(ad && ad.prioridade);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function sortAdsForDisplay(list) {
+            list.sort((a, b) => {
+                const da = isDestaque(a) ? 1 : 0;
+                const db = isDestaque(b) ? 1 : 0;
+                if (db !== da) return db - da;
+                const pa = prioridadeNum(a);
+                const pb = prioridadeNum(b);
+                if (pb !== pa) return pb - pa;
+                return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+        }
+
+        const FEATURED_STAR_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+
+        /** Evita trocar o DOM inteiro quando o Firebase reenvia os mesmos dados (reconexão etc.). */
+        function visibleListFingerprint(visible) {
+            if (visible.length === 0) return '__empty__';
+            return visible.map(a => {
+                const imgs = Array.isArray(a.images) ? a.images : [];
+                const imgSig = imgs.map(s =>
+                    typeof s === 'string' ? s.length + ':' + s.slice(0, 32) + ':' + s.slice(-32) : '0'
+                ).join('|');
+                return [
+                    a.firebaseId,
+                    a.timestamp,
+                    a.updatedAt,
+                    a.title,
+                    a.price,
+                    (a.description || '').length,
+                    a.active,
+                    a.sold,
+                    a.destaque,
+                    prioridadeNum(a),
+                    a.coverIndex,
+                    imgSig
+                ].join('\x1f');
+            }).join('\x1e') + '\x1d' + referralFingerprint();
+        }
+
+        function escapeHtml(text) {
+            if (text == null) return '';
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        function formatPrice(ad) {
+            if (ad.price != null && String(ad.price).trim() !== '') return String(ad.price).trim();
+            return 'Sob consulta';
+        }
+
+        /** Ordem na vitrine: capa primeiro, depois as demais (sem duplicar). */
+        function orderedGallery(imgs, coverIndex) {
+            if (!Array.isArray(imgs) || imgs.length === 0) return [];
+            let c = parseInt(coverIndex, 10);
+            if (Number.isNaN(c) || c < 0 || c >= imgs.length) c = 0;
+            return [imgs[c], ...imgs.slice(0, c), ...imgs.slice(c + 1)];
+        }
+
+        function shortDescription(text, maxLen) {
+            const t = (text || '').trim();
+            if (t.length <= maxLen) return t;
+            return t.slice(0, maxLen).trim() + '…';
+        }
+
+        function isActive(ad) {
+            return ad.active !== false;
+        }
+
+        /** RTDB pode devolver boolean, número ou string conforme origem do dado. */
+        function isSoldValue(v) {
+            if (v === true || v === 1) return true;
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return t === 'true' || t === '1' || t === 'yes';
+            }
+            return false;
+        }
+
+        function isSold(ad) {
+            return ad != null && isSoldValue(ad.sold);
+        }
+
+        /** Na vitrine: ativo e não vendido. */
+        function isListedPublic(ad) {
+            return isActive(ad) && !isSold(ad);
+        }
+
+        function updateSeoForAd(ad) {
+            const priceStr = formatPrice(ad);
+            const titulo = (ad.title || 'Anúncio').trim();
+            document.title = titulo + ' — ' + priceStr + ' | Desapego SP ZN';
+            setOrCreateMeta('property', 'og:title', titulo + ' — ' + priceStr);
+            setOrCreateMeta('property', 'og:description', priceStr + ' · São Paulo ZN (Freguesia do Ó). Desapego — mudança para os EUA.');
+            const shareUrl = buildAnuncioShareUrl(ad.firebaseId);
+            setOrCreateMeta('property', 'og:url', shareUrl);
+            const ogUrlEl = document.getElementById('ogUrlMeta');
+            if (ogUrlEl) ogUrlEl.setAttribute('content', shareUrl);
+            const rawImgs = Array.isArray(ad.images) ? ad.images : [];
+            const first = orderedGallery(rawImgs, ad.coverIndex)[0];
+            if (typeof first === 'string' && /^https?:\/\//i.test(first)) {
+                setOrCreateMeta('property', 'og:image', first);
+            } else {
+                const ogi = document.querySelector('meta[property="og:image"]');
+                if (ogi) ogi.remove();
+            }
+        }
+
+        function restoreDefaultSeo() {
+            document.title = DEFAULT_PAGE_TITLE;
+            setOrCreateMeta('property', 'og:title', DEFAULT_OG_TITLE);
+            setOrCreateMeta('property', 'og:description', DEFAULT_OG_DESCRIPTION);
+            const ogUrlEl = document.getElementById('ogUrlMeta');
+            if (ogUrlEl) {
+                try {
+                    const u = new URL(window.location.href);
+                    u.search = '';
+                    u.hash = '';
+                    ogUrlEl.setAttribute('content', u.toString());
+                } catch (e) { /* ignore */ }
+            }
+            const ogi = document.querySelector('meta[property="og:image"]');
+            if (ogi) ogi.remove();
+        }
+
+        function syncUrlAnuncioParam(firebaseId) {
+            try {
+                const u = new URL(window.location.href);
+                if (firebaseId) u.searchParams.set('anuncio', firebaseId);
+                else u.searchParams.delete('anuncio');
+                history.replaceState(null, '', u.toString());
+            } catch (e) { /* ignore */ }
+        }
+
+        function showAnuncioNotFoundMessage(msg, variant) {
+            const el = document.getElementById('anuncioNotFound');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.toggle('anuncio-sold', variant === 'sold');
+            el.hidden = false;
+            el.removeAttribute('hidden');
+            requestAnimationFrame(() => {
+                try {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch (e) { /* ignore */ }
+            });
+        }
+
+        function hideAnuncioNotFoundMessage() {
+            const el = document.getElementById('anuncioNotFound');
+            if (!el) return;
+            el.hidden = true;
+            el.setAttribute('hidden', '');
+            el.classList.remove('anuncio-sold');
+        }
+
+        function tryOpenAnuncioFromQuery(snapshot) {
+            if (!pendingAnuncioId || anuncioQueryHandled) return;
+            const data = snapshot.val();
+            const raw = data != null && typeof data === 'object' && !Array.isArray(data) &&
+                Object.prototype.hasOwnProperty.call(data, pendingAnuncioId)
+                ? data[pendingAnuncioId]
+                : null;
+
+            /* Sold usa o snapshot (fonte da verdade), antes de abrir o modal. */
+            if (raw != null && typeof raw === 'object' && isSoldValue(raw.sold)) {
+                anuncioQueryHandled = true;
+                showAnuncioNotFoundMessage(
+                    'Que pena! Esse item já foi vendido, mas você pode continuar navegando nos demais produtos do desapego.',
+                    'sold'
+                );
+                return;
+            }
+
+            const ad = ads.find(a => a.firebaseId === pendingAnuncioId && isListedPublic(a));
+            if (ad) {
+                anuncioQueryHandled = true;
+                hideAnuncioNotFoundMessage();
+                const idToOpen = pendingAnuncioId;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => openDetailModal(idToOpen));
+                });
+                return;
+            }
+
+            if (raw != null) {
+                anuncioQueryHandled = true;
+                const off = raw.active === false;
+                showAnuncioNotFoundMessage(off ? 'Este anúncio foi desativado.' : 'Anúncio não disponível.');
+                return;
+            }
+
+            anuncioQueryHandled = true;
+            showAnuncioNotFoundMessage('Anúncio não encontrado.');
+        }
+
+        function loadAds() {
+            database.ref('ads').on('value', (snapshot) => {
+                ads = [];
+                const data = snapshot.val();
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        ads.push({ ...data[key], firebaseId: key });
+                    });
+                    sortAdsForDisplay(ads);
+                }
+                renderAds();
+                tryOpenAnuncioFromQuery(snapshot);
+            }, (err) => {
+                console.error(err);
+                const el = document.getElementById('adsContainer');
+                el.classList.remove('loading');
+                lastListFingerprint = '';
+                el.innerHTML =
+                    '<div class="empty-state"><h3>Erro ao carregar</h3><p>Tente novamente mais tarde.</p></div>';
+            });
+        }
+
+        function renderAds() {
+            const container = document.getElementById('adsContainer');
+            const visible = ads.filter(isListedPublic);
+            const fp = visibleListFingerprint(visible);
+            if (fp === lastListFingerprint && container.querySelector('.ads-grid, .empty-state')) {
+                return;
+            }
+            lastListFingerprint = fp;
+
+            const scrollY = window.scrollY;
+            const modalOpen = !detailModal.classList.contains('hidden');
+
+            if (visible.length === 0) {
+                container.classList.remove('loading');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nenhum anúncio ativo</h3>
+                        <p>Volte em breve.</p>
+                    </div>
+                `;
+                if (!modalOpen) {
+                    requestAnimationFrame(() => window.scrollTo(0, scrollY));
+                }
+                return;
+            }
+
+            container.classList.remove('loading');
+            container.innerHTML = `
+                <div class="ads-grid">
+                    ${visible.map(ad => {
+                        const rawImgs = Array.isArray(ad.images) ? ad.images : [];
+                        const imgs = orderedGallery(rawImgs, ad.coverIndex);
+                        const title = escapeHtml(ad.title || 'Anúncio');
+                        const fullDesc = ad.description || '';
+                        const descShort = escapeHtml(shortDescription(fullDesc, 160));
+                        const price = escapeHtml(formatPrice(ad));
+                        const waMsg = buildWhatsAppMessage(ad.title || 'este item');
+                        const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMsg);
+                        const fid = escapeHtml(ad.firebaseId);
+                        const feat = isDestaque(ad);
+                        return `
+                        <article class="ad-card${feat ? ' ad-card--featured' : ''}">
+                            <div class="ad-images" data-detail-id="${fid}" title="Clique na foto para ver o anúncio completo">
+                                ${feat ? `<span class="ad-featured-badge" title="Destaque" aria-hidden="true">${FEATURED_STAR_SVG}</span>` : ''}
+                                ${imgs.length > 1 ? `
+                                    <button type="button" class="carousel-btn carousel-btn-prev" aria-label="Foto anterior" onclick="window.carouselStep(event, -1)">‹</button>
+                                    <button type="button" class="carousel-btn carousel-btn-next" aria-label="Próxima foto" onclick="window.carouselStep(event, 1)">›</button>
+                                ` : ''}
+                                ${imgs.map((img, idx) => `
+                                    <img src="${escapeHtml(img)}" class="ad-image ${idx === 0 ? 'active' : ''}" alt="Foto do produto">
+                                `).join('')}
+                                ${imgs.length > 1 ? `
+                                    <div class="image-nav">
+                                        ${imgs.map((_, idx) => `
+                                            <div class="image-dot ${idx === 0 ? 'active' : ''}" role="button" tabindex="0" aria-label="Foto ${idx + 1}" onclick="window.showImage(event, ${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.showImage(event,${idx});}"></div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="ad-content">
+                                <div class="ad-price">${price}</div>
+                                <h3 class="ad-title">${title}</h3>
+                                <p class="ad-description">${descShort}</p>
+                                <div class="ad-actions">
+                                    <button type="button" class="btn-details" data-detail-id="${fid}">Mais detalhes</button>
+                                    <a href="${waUrl}" class="btn-whatsapp" target="_blank" rel="noopener" aria-label="${WHATSAPP_BTN_LABEL}">${WHATSAPP_BTN_INNER_HTML}</a>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                    }).join('')}
+                </div>
+            `;
+
+            container.querySelectorAll('.btn-details[data-detail-id]').forEach(btn => {
+                btn.addEventListener('click', () => openDetailModal(btn.getAttribute('data-detail-id')));
+            });
+
+            if (!modalOpen) {
+                requestAnimationFrame(() => {
+                    window.scrollTo(0, scrollY);
+                });
+            }
+        }
+
+        window.showImage = function(event, imageIndex) {
+            const card = event.target.closest('.ad-card');
+            if (!card) return;
+            const images = card.querySelectorAll('.ad-image');
+            const dots = card.querySelectorAll('.image-dot');
+            images.forEach((img, idx) => img.classList.toggle('active', idx === imageIndex));
+            dots.forEach((dot, idx) => dot.classList.toggle('active', idx === imageIndex));
+        };
+
+        window.carouselStep = function(event, delta) {
+            const card = event.currentTarget.closest('.ad-card');
+            if (!card) return;
+            const images = card.querySelectorAll('.ad-image');
+            const n = images.length;
+            if (n <= 1) return;
+            let cur = 0;
+            images.forEach((img, idx) => { if (img.classList.contains('active')) cur = idx; });
+            const next = (cur + delta + n) % n;
+            const dots = card.querySelectorAll('.image-dot');
+            images.forEach((img, idx) => img.classList.toggle('active', idx === next));
+            dots.forEach((dot, idx) => dot.classList.toggle('active', idx === next));
+        };
+
+        function closeDetailModal() {
+            detailModal.classList.add('hidden');
+            detailModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            restoreDefaultSeo();
+            syncUrlAnuncioParam(null);
+        }
+
+        function openDetailModal(firebaseId) {
+            const ad = ads.find(a => a.firebaseId === firebaseId && isListedPublic(a));
+            if (!ad) return;
+
+            hideAnuncioNotFoundMessage();
+            updateSeoForAd(ad);
+            syncUrlAnuncioParam(ad.firebaseId);
+
+            const rawImgs = Array.isArray(ad.images) ? ad.images : [];
+            const imgs = orderedGallery(rawImgs, ad.coverIndex);
+            const wrap = document.getElementById('modalImagesWrap');
+            delete wrap._modalCarouselDelta;
+            if (imgs.length === 0) {
+                wrap.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);">Sem fotos</div>';
+            } else {
+                wrap.innerHTML = `
+                    ${imgs.length > 1 ? `
+                        <button type="button" class="carousel-btn carousel-btn-prev" id="modalCarouselPrev" aria-label="Foto anterior">‹</button>
+                        <button type="button" class="carousel-btn carousel-btn-next" id="modalCarouselNext" aria-label="Próxima foto">›</button>
+                    ` : ''}
+                    ${imgs.map((img, idx) => `
+                        <img src="${escapeHtml(img)}" class="modal-image ${idx === 0 ? 'active' : ''}" alt="">
+                    `).join('')}
+                    ${imgs.length > 1 ? `
+                        <div class="image-nav">
+                            ${imgs.map((_, idx) => `
+                                <div class="image-dot ${idx === 0 ? 'active' : ''}" data-modal-dot="${idx}" role="button" tabindex="0" aria-label="Foto ${idx + 1}"></div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                `;
+                function setModalCarouselIndex(i) {
+                    const images = wrap.querySelectorAll('.modal-image');
+                    const dots = wrap.querySelectorAll('[data-modal-dot]');
+                    const n = images.length;
+                    if (n === 0) return;
+                    const idx = ((i % n) + n) % n;
+                    images.forEach((img, j) => img.classList.toggle('active', j === idx));
+                    dots.forEach((d, j) => d.classList.toggle('active', j === idx));
+                }
+                function modalCarouselDelta(delta) {
+                    const images = wrap.querySelectorAll('.modal-image');
+                    if (images.length <= 1) return;
+                    let cur = 0;
+                    images.forEach((img, j) => { if (img.classList.contains('active')) cur = j; });
+                    setModalCarouselIndex(cur + delta);
+                }
+                const prevBtn = wrap.querySelector('#modalCarouselPrev');
+                const nextBtn = wrap.querySelector('#modalCarouselNext');
+                if (prevBtn) prevBtn.addEventListener('click', () => modalCarouselDelta(-1));
+                if (nextBtn) nextBtn.addEventListener('click', () => modalCarouselDelta(1));
+                wrap.querySelectorAll('[data-modal-dot]').forEach(dot => {
+                    dot.addEventListener('click', () => {
+                        const i = parseInt(dot.getAttribute('data-modal-dot'), 10);
+                        setModalCarouselIndex(i);
+                    });
+                    dot.addEventListener('keydown', (ev) => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault();
+                            const i = parseInt(dot.getAttribute('data-modal-dot'), 10);
+                            setModalCarouselIndex(i);
+                        }
+                    });
+                });
+                wrap._modalCarouselDelta = modalCarouselDelta;
+            }
+
+            document.getElementById('modalPrice').textContent = formatPrice(ad);
+            document.getElementById('modalTitle').textContent = ad.title || 'Anúncio';
+            document.getElementById('modalDesc').textContent = ad.description || 'Sem descrição.';
+
+            const waMsg = buildWhatsAppMessage(ad.title || 'este item');
+            document.getElementById('modalWa').href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMsg);
+
+            detailModal.classList.remove('hidden');
+            detailModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        modalBackdrop.addEventListener('click', closeDetailModal);
+        modalClose.addEventListener('click', closeDetailModal);
+        document.addEventListener('keydown', (e) => {
+            if (detailModal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                const wrap = document.getElementById('modalImagesWrap');
+                if (wrap && wrap._modalCarouselDelta) {
+                    e.preventDefault();
+                    wrap._modalCarouselDelta(-1);
+                }
+            } else if (e.key === 'ArrowRight') {
+                const wrap = document.getElementById('modalImagesWrap');
+                if (wrap && wrap._modalCarouselDelta) {
+                    e.preventDefault();
+                    wrap._modalCarouselDelta(1);
+                }
+            }
+        });
+
+        (function bindAdImageOpenDetail() {
+            const host = document.getElementById('adsContainer');
+            if (!host) return;
+            host.addEventListener('click', function(e) {
+                if (e.target.closest('.carousel-btn, .image-dot, .image-nav')) return;
+                const zone = e.target.closest('.ad-images[data-detail-id]');
+                if (!zone) return;
+                const id = zone.getAttribute('data-detail-id');
+                if (id) {
+                    e.preventDefault();
+                    openDetailModal(id);
+                }
+            });
+        })();
+
+        loadAds();
+    </script>
+</body>
+</html>
