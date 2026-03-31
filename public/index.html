@@ -270,8 +270,22 @@
             font-size: 1.2rem;
             font-weight: 700;
             color: var(--us-red);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             letter-spacing: -0.02em;
+        }
+
+        .ad-stock {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--us-blue-soft);
+            margin-bottom: 8px;
+        }
+
+        .modal-stock {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--us-blue-soft);
+            margin-bottom: 10px;
         }
 
         .ad-title {
@@ -546,7 +560,7 @@
     <div class="container">
         <header class="hero">
             <h1>Desapego de Tudo</h1>
-            <p class="tagline">Mudança para os <strong>Estados Unidos</strong> — vendendo o que não vai na viagem.</p>
+            <p class="tagline">Mudança para os <strong>Estados Unidos</strong>, vendendo o que não vai na viagem.</p>
             <p class="hero-note">São Paulo ZN — Freguesia do Ó e Região · contato pelo WhatsApp nos anúncios</p>
         </header>
 
@@ -576,6 +590,7 @@
             <div class="modal-images" id="modalImagesWrap"></div>
             <div class="modal-body">
                 <div class="modal-price" id="modalPrice"></div>
+                <div class="modal-stock" id="modalStock" hidden></div>
                 <h2 class="modal-title" id="modalTitle"></h2>
                 <div class="modal-desc" id="modalDesc"></div>
                 <a href="#" class="btn-whatsapp" id="modalWa" target="_blank" rel="noopener"></a>
@@ -690,12 +705,28 @@
             }
         }
 
-        function buildWhatsAppMessage(productTitle) {
-            const titulo = (productTitle || 'este item').trim() || 'este item';
+        /** Quantidade em estoque (inteiro ≥ 0). Anúncios antigos sem campo = 1 unidade. */
+        function stockNum(ad) {
+            if (!ad || ad.stock == null || ad.stock === '') return 1;
+            const n = parseInt(String(ad.stock).trim(), 10);
+            if (!Number.isFinite(n) || n < 0) return 1;
+            return n;
+        }
+
+        function stockLabel(n) {
+            if (n <= 0) return 'Esgotado';
+            if (n === 1) return '1 unidade disponível';
+            return n + ' unidades disponíveis';
+        }
+
+        function buildWhatsAppMessage(ad) {
+            const titulo = (ad && ad.title ? String(ad.title) : 'este item').trim() || 'este item';
+            const n = stockNum(ad);
+            const stockBit = n > 1 ? ' [há ' + n + ' unidades à venda]' : '';
             if (REF_REFERER) {
-                return REF_REFERER + ' me indicou seu desapego e tenho interesse no produto: ' + titulo;
+                return REF_REFERER + ' me indicou seu desapego e tenho interesse no produto: ' + titulo + stockBit;
             }
-            return 'Olá! Vi seu anúncio no desapego: ' + titulo;
+            return 'Olá! Vi seu anúncio no desapego: ' + titulo + stockBit;
         }
 
         function referralFingerprint() {
@@ -768,6 +799,7 @@
                     (a.description || '').length,
                     a.active,
                     a.sold,
+                    a.stock,
                     a.destaque,
                     prioridadeNum(a),
                     a.coverIndex,
@@ -820,9 +852,9 @@
             return ad != null && isSoldValue(ad.sold);
         }
 
-        /** Na vitrine: ativo e não vendido. */
+        /** Na vitrine: ativo, não vendido e com estoque > 0. */
         function isListedPublic(ad) {
-            return isActive(ad) && !isSold(ad);
+            return isActive(ad) && !isSold(ad) && stockNum(ad) > 0;
         }
 
         function updateSeoForAd(ad) {
@@ -911,6 +943,15 @@
                 return;
             }
 
+            if (raw != null && typeof raw === 'object' && stockNum({ stock: raw.stock }) <= 0 && !isSoldValue(raw.sold)) {
+                anuncioQueryHandled = true;
+                showAnuncioNotFoundMessage(
+                    'Este item está esgotado no momento. Veja os outros anúncios do desapego.',
+                    'sold'
+                );
+                return;
+            }
+
             const ad = ads.find(a => a.firebaseId === pendingAnuncioId && isListedPublic(a));
             if (ad) {
                 anuncioQueryHandled = true;
@@ -991,7 +1032,11 @@
                         const fullDesc = ad.description || '';
                         const descShort = escapeHtml(shortDescription(fullDesc, 160));
                         const price = escapeHtml(formatPrice(ad));
-                        const waMsg = buildWhatsAppMessage(ad.title || 'este item');
+                        const stk = stockNum(ad);
+                        const stockHtml = stk > 1
+                            ? `<div class="ad-stock">${escapeHtml(stockLabel(stk))}</div>`
+                            : '';
+                        const waMsg = buildWhatsAppMessage(ad);
                         const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMsg);
                         const fid = escapeHtml(ad.firebaseId);
                         const feat = isDestaque(ad);
@@ -1004,7 +1049,7 @@
                                     <button type="button" class="carousel-btn carousel-btn-next" aria-label="Próxima foto" onclick="window.carouselStep(event, 1)">›</button>
                                 ` : ''}
                                 ${imgs.map((img, idx) => `
-                                    <img src="${escapeHtml(img)}" class="ad-image ${idx === 0 ? 'active' : ''}" alt="Foto do produto">
+                                    <img src="${escapeHtml(img)}" class="ad-image ${idx === 0 ? 'active' : ''}" alt="Foto do produto" loading="${idx === 0 ? 'eager' : 'lazy'}" decoding="async">
                                 `).join('')}
                                 ${imgs.length > 1 ? `
                                     <div class="image-nav">
@@ -1016,6 +1061,7 @@
                             </div>
                             <div class="ad-content">
                                 <div class="ad-price">${price}</div>
+                                ${stockHtml}
                                 <h3 class="ad-title">${title}</h3>
                                 <p class="ad-description">${descShort}</p>
                                 <div class="ad-actions">
@@ -1092,7 +1138,7 @@
                         <button type="button" class="carousel-btn carousel-btn-next" id="modalCarouselNext" aria-label="Próxima foto">›</button>
                     ` : ''}
                     ${imgs.map((img, idx) => `
-                        <img src="${escapeHtml(img)}" class="modal-image ${idx === 0 ? 'active' : ''}" alt="">
+                        <img src="${escapeHtml(img)}" class="modal-image ${idx === 0 ? 'active' : ''}" alt="" loading="${idx === 0 ? 'eager' : 'lazy'}" decoding="async">
                     `).join('')}
                     ${imgs.length > 1 ? `
                         <div class="image-nav">
@@ -1139,10 +1185,23 @@
             }
 
             document.getElementById('modalPrice').textContent = formatPrice(ad);
+            const modalStockEl = document.getElementById('modalStock');
+            const sn = stockNum(ad);
+            if (modalStockEl) {
+                if (sn > 1) {
+                    modalStockEl.textContent = stockLabel(sn);
+                    modalStockEl.hidden = false;
+                    modalStockEl.removeAttribute('hidden');
+                } else {
+                    modalStockEl.textContent = '';
+                    modalStockEl.hidden = true;
+                    modalStockEl.setAttribute('hidden', '');
+                }
+            }
             document.getElementById('modalTitle').textContent = ad.title || 'Anúncio';
             document.getElementById('modalDesc').textContent = ad.description || 'Sem descrição.';
 
-            const waMsg = buildWhatsAppMessage(ad.title || 'este item');
+            const waMsg = buildWhatsAppMessage(ad);
             document.getElementById('modalWa').href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMsg);
 
             detailModal.classList.remove('hidden');

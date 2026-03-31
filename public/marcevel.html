@@ -338,6 +338,11 @@
                         <label for="description">Descrição</label>
                         <textarea id="description" placeholder="Estado, medidas, bairro para retirada…" required></textarea>
                     </div>
+                    <div class="form-group">
+                        <label for="stockInput">Quantidade em estoque</label>
+                        <input type="number" id="stockInput" min="0" max="9999" step="1" value="1" inputmode="numeric">
+                        <p class="hint">Unidades iguais à venda. Use <strong>0</strong> para esgotar (some da vitrine) sem marcar “vendido”. Anúncios antigos sem este campo contam como <strong>1</strong> unidade.</p>
+                    </div>
                     <div class="check-row">
                         <input type="checkbox" id="activeCheck" checked>
                         <label for="activeCheck" style="margin:0;font-weight:500;">Aparecer na página pública</label>
@@ -610,7 +615,7 @@
             if (coverIndex >= currentImages.length) coverIndex = Math.max(0, currentImages.length - 1);
             previewGrid.innerHTML = currentImages.map((img, i) => `
                 <div class="preview-item ${i === coverIndex ? 'is-cover' : ''}">
-                    <img src="${img}" alt="Pré-visualização">
+                    <img src="${img}" alt="Pré-visualização" decoding="async">
                     <button type="button" class="remove-image" onclick="window._removeImg(${i})">×</button>
                     <button type="button" class="btn-cover ${i === coverIndex ? 'is-active' : ''}" onclick="window._setCover(${i})">${i === coverIndex ? 'Capa' : 'Usar como capa'}</button>
                 </div>
@@ -636,6 +641,7 @@
             document.getElementById('activeCheck').checked = true;
             document.getElementById('soldCheck').checked = false;
             document.getElementById('prioridadeInput').value = '0';
+            document.getElementById('stockInput').value = '1';
             document.getElementById('destaqueCheck').checked = false;
             currentImages = [];
             renderPreview();
@@ -738,6 +744,13 @@
             return Number.isFinite(n) ? n : 0;
         }
 
+        function stockNum(ad) {
+            if (!ad || ad.stock == null || ad.stock === '') return 1;
+            const n = parseInt(String(ad.stock).trim(), 10);
+            if (!Number.isFinite(n) || n < 0) return 1;
+            return n;
+        }
+
         function sortAdsByDestaquePrioridade(list) {
             list.sort((a, b) => {
                 const da = isDestaque(a) ? 1 : 0;
@@ -777,22 +790,24 @@
                 const sold = isSold(ad);
                 const dest = isDestaque(ad);
                 const pri = prioridadeNum(ad);
+                const stk = stockNum(ad);
                 const price = ad.price != null && String(ad.price).trim() !== '' ? escapeHtml(String(ad.price).trim()) : '—';
                 const title = escapeHtml(ad.title || '(sem título)');
                 return `
                     <div class="row ${active ? '' : 'inactive'} ${sold ? 'sold' : ''}">
-                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Miniatura">` : '<div></div>'}
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Miniatura" loading="lazy" decoding="async">` : '<div></div>'}
                         <div class="row-info">
                             <h3>${title}
                                 <span class="badge ${active ? 'badge-on' : 'badge-off'}">${active ? 'Ativo' : 'Oculto'}</span>
                                 ${sold ? '<span class="badge badge-sold">Vendido</span>' : ''}
                                 ${dest ? '<span class="badge badge-destaque">Destaque</span>' : ''}
                             </h3>
-                            <div class="meta">Prioridade ${pri} · ${price}</div>
+                            <div class="meta">Estoque <strong>${stk}</strong> · Prioridade ${pri} · ${price}</div>
                         </div>
                         <div class="row-actions">
                             <button type="button" class="btn-copy-link" data-aid="${escapeHtml(ad.firebaseId)}">Copiar link</button>
                             <button type="button" onclick="window._editAd('${ad.firebaseId}')">Editar</button>
+                            <button type="button" onclick="window._stockMinusOne('${ad.firebaseId}')" ${stk <= 0 ? 'disabled' : ''} title="Diminui 1 unidade após uma venda">−1 estoque</button>
                             <button type="button" onclick="window._toggleSold('${ad.firebaseId}')">${sold ? 'Desmarcar vendido' : 'Marcar vendido'}</button>
                             <button type="button" onclick="window._toggle('${ad.firebaseId}')">${active ? 'Desativar' : 'Ativar'}</button>
                             <button type="button" class="danger" onclick="window._delete('${ad.firebaseId}')">Excluir</button>
@@ -814,6 +829,7 @@
             document.getElementById('activeCheck').checked = isActive(ad);
             document.getElementById('soldCheck').checked = isSold(ad);
             document.getElementById('prioridadeInput').value = String(prioridadeNum(ad));
+            document.getElementById('stockInput').value = String(stockNum(ad));
             document.getElementById('destaqueCheck').checked = isDestaque(ad);
             currentImages = Array.isArray(ad.images) ? [...ad.images] : [];
             let ci = parseInt(ad.coverIndex, 10);
@@ -846,6 +862,20 @@
             const next = !isSold(ad);
             try {
                 await database.ref('ads/' + id).update({ sold: next });
+            } catch (e) {
+                alert('Erro: ' + (e.message || e));
+            }
+        };
+
+        window._stockMinusOne = async function(id) {
+            if (!isSignedIn()) return;
+            const ad = ads.find(a => a.firebaseId === id);
+            if (!ad) return;
+            const n = stockNum(ad);
+            if (n <= 0) return;
+            const next = n - 1;
+            try {
+                await database.ref('ads/' + id).update({ stock: next, updatedAt: Date.now() });
             } catch (e) {
                 alert('Erro: ' + (e.message || e));
             }
@@ -910,6 +940,9 @@
             let pri = parseInt(document.getElementById('prioridadeInput').value, 10);
             if (Number.isNaN(pri)) pri = 0;
             pri = Math.max(0, Math.min(999, pri));
+            let stk = parseInt(document.getElementById('stockInput').value, 10);
+            if (Number.isNaN(stk)) stk = 1;
+            stk = Math.max(0, Math.min(9999, stk));
             const payload = {
                 title: titleEl.value.trim(),
                 price: formatBRLFromCentavos(priceCents),
@@ -917,6 +950,7 @@
                 images: currentImages,
                 coverIndex: ci,
                 whatsapp: WHATSAPP_NUMBER,
+                stock: stk,
                 active: document.getElementById('activeCheck').checked,
                 sold: document.getElementById('soldCheck').checked,
                 prioridade: pri,
