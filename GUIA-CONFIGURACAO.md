@@ -37,15 +37,19 @@
 ### 4️⃣ AUTENTICAÇÃO (para gravar anúncios no `marcevel.html`)
 
 1. No Firebase Console: **Build → Authentication → Começar**
-2. Em **Sign-in method**, ative **E-mail/senha**
-3. Em **Users**, **Adicionar usuário** com o **mesmo e-mail** que você vai usar nas regras abaixo (defina uma senha forte)
+2. Em **Sign-in method**:
+   - Ative **Google** (preencha o e-mail de suporte do app se o assistente pedir; salve).
+   - Opcional: mantenha **E-mail/senha** se quiser entrar sem Google — crie o usuário em **Users → Adicionar usuário** com o **mesmo e-mail** que estará nas regras.
+3. Em **Authentication → Settings → Authorized domains**, confira **`localhost`** (testes locais) e os domínios do Hosting (ex.: `*.web.app` / `*.firebaseapp.com`). Sem isso, o login com Google pode falhar.
+
+**Regra de ouro:** em `database.rules.json` use o **e-mail exato** da conta com que você entra (Gmail/Workspace no **Entrar com Google**, ou o e-mail do login por senha).
 
 ### 5️⃣ REGRAS DO REALTIME DATABASE (leitura pública, escrita só para você)
 
 O projeto usa o arquivo **`database.rules.json`** na raiz (já referenciado no `firebase.json`).
 
 1. Abra `database.rules.json` no editor
-2. Troque `SUBSTITUA_PELO_SEU_EMAIL@EXEMPLO.COM` pelo **e-mail exato** do usuário que você criou no passo 4 (mesmo formato que o Firebase mostra, em geral minúsculas)
+2. Troque `SUBSTITUA_PELO_SEU_EMAIL@EXEMPLO.COM` pelo **e-mail exato** da conta que vai administrar (o mesmo do Google ao usar “Entrar com Google”, ou o e-mail criado em Users — em geral minúsculas, igual ao do console)
 3. Publique as regras pelo terminal, na pasta do projeto:
 
 ```powershell
@@ -57,7 +61,7 @@ Ou copie o JSON do arquivo para a aba **Regras** do Realtime Database no console
 Resumo do comportamento:
 
 - **`index.html` e `indicar.html`**: só **leem** `ads` (no código não há `set`/`push`/`remove`). A segurança real é `.read: true` e `.write` só com login.
-- **`marcevel.html`**: após **Entrar** com e-mail/senha do Firebase Auth, as gravações só funcionam se o e-mail bater com a regra.
+- **`marcevel.html`**: após **Entrar com Google** ou e-mail/senha, as gravações só funcionam se `auth.token.email` bater com a regra.
 
 Para **mais de um** administrador, na regra use `||`, por exemplo:  
 `auth.token.email == 'a@b.com' || auth.token.email == 'c@d.com'`
@@ -78,7 +82,7 @@ Para **mais de um** administrador, na regra use `||`, por exemplo:
 1. Abra `public/index.html`, `public/indicar.html` e `public/marcevel.html`
 2. Em cada um, localize `const firebaseConfig = { ... }` e confira se bate com o app Web do console (apiKey, databaseURL, etc.)
 
-A gestão usa **Firebase Authentication** (e-mail/senha), não mais senha fixa no código.
+A gestão usa **Firebase Authentication** (Google e/ou e-mail/senha), não senha fixa no código.
 
 ### 8️⃣ HOSPEDAR O SITE
 
@@ -114,7 +118,7 @@ A gestão usa **Firebase Authentication** (e-mail/senha), não mais senha fixa n
 
 ### Modelo atual
 - **Vitrine e indicar:** só leitura de `ads` no código; regras permitem `.read: true` para qualquer um
-- **Marcevel:** login com **Firebase Auth**; `.write` em `ads` só para o(s) e-mail(s) definidos nas regras
+- **Marcevel:** login com **Firebase Auth** (**Google** e/ou e-mail/senha); `.write` em `ads` só para o(s) e-mail(s) nas regras
 - O **apiKey** no HTML não é “segredo”; quem protege os dados são **regras + Auth**
 
 ## ❓ PROBLEMAS COMUNS
@@ -126,8 +130,9 @@ A gestão usa **Firebase Authentication** (e-mail/senha), não mais senha fixa n
 - Confira se o Realtime Database está ativado e se o `firebaseConfig` está correto
 
 ### "Não foi possível entrar" no marcevel
-- Crie o usuário em **Authentication → Users**
-- E-mail/senha corretos; senha do Auth é a do console, não uma senha antiga no código
+- **Google:** provedor Google ativado? Domínio do site em **Authorized domains**?
+- **E-mail/senha:** usuário criado em **Authentication → Users**?
+- O e-mail da conta deve ser o mesmo de `database.rules.json`
 
 ### Site não carrega produtos
 - Abra o Console do navegador (F12)
