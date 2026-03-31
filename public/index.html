@@ -586,6 +586,11 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
     <script>
+        /**
+         * O firebaseConfig do app web é sempre “público” no navegador.
+         * Quem manda na segurança são as regras do Realtime Database: a vitrine só escuta /ads (leitura).
+         * Gravação só com usuário logado no marcevel.html e e-mail permitido em database.rules.json.
+         */
         const firebaseConfig = {
             apiKey: "AIzaSyD4AsJLWGN-YhcdLIMhelIwnC-jMJAFoy4",
             authDomain: "desapego-evelmarc.firebaseapp.com",

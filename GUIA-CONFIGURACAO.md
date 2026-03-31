@@ -34,25 +34,37 @@
 3. **Regras de segurança**: escolha **Modo de teste** por enquanto (você ajusta no passo 4).
 4. Clique em **Ativar** / **Enable**.
 
-### 4️⃣ CONFIGURAR REGRAS DE SEGURANÇA
+### 4️⃣ AUTENTICAÇÃO (para gravar anúncios no `marcevel.html`)
 
-1. Vá na aba "Regras" do Realtime Database
-2. Substitua o conteúdo por:
+1. No Firebase Console: **Build → Authentication → Começar**
+2. Em **Sign-in method**, ative **E-mail/senha**
+3. Em **Users**, **Adicionar usuário** com o **mesmo e-mail** que você vai usar nas regras abaixo (defina uma senha forte)
 
-```json
-{
-  "rules": {
-    "ads": {
-      ".read": true,
-      ".write": true
-    }
-  }
-}
+### 5️⃣ REGRAS DO REALTIME DATABASE (leitura pública, escrita só para você)
+
+O projeto usa o arquivo **`database.rules.json`** na raiz (já referenciado no `firebase.json`).
+
+1. Abra `database.rules.json` no editor
+2. Troque `SUBSTITUA_PELO_SEU_EMAIL@EXEMPLO.COM` pelo **e-mail exato** do usuário que você criou no passo 4 (mesmo formato que o Firebase mostra, em geral minúsculas)
+3. Publique as regras pelo terminal, na pasta do projeto:
+
+```powershell
+firebase deploy --only database
 ```
 
-3. Clique em "Publicar"
+Ou copie o JSON do arquivo para a aba **Regras** do Realtime Database no console e clique em **Publicar**.
 
-### 5️⃣ PEGAR AS CREDENCIAIS
+Resumo do comportamento:
+
+- **`index.html` e `indicar.html`**: só **leem** `ads` (no código não há `set`/`push`/`remove`). A segurança real é `.read: true` e `.write` só com login.
+- **`marcevel.html`**: após **Entrar** com e-mail/senha do Firebase Auth, as gravações só funcionam se o e-mail bater com a regra.
+
+Para **mais de um** administrador, na regra use `||`, por exemplo:  
+`auth.token.email == 'a@b.com' || auth.token.email == 'c@d.com'`
+
+> **Importante:** o `firebaseConfig` (apiKey etc.) é o **mesmo** nas três páginas — isso é normal no Firebase Web. O que não pode ficar público “de graça” é a **escrita**; ela fica bloqueada pelas regras + Auth.
+
+### 6️⃣ PEGAR AS CREDENCIAIS
 
 1. Clique no ícone de engrenagem ⚙️ ao lado de "Visão geral do projeto"
 2. Clique em "Configurações do projeto"
@@ -61,33 +73,14 @@
 5. Clique em "Registrar app"
 6. **COPIE** todo o código que aparece em `firebaseConfig`
 
-### 6️⃣ CONFIGURAR O ARQUIVO HTML
+### 7️⃣ CONFIGURAR O `firebaseConfig` NOS HTML
 
-1. Abra o arquivo `desapego-firebase.html`
-2. Procure por esta seção (linha ~500):
+1. Abra `public/index.html`, `public/indicar.html` e `public/marcevel.html`
+2. Em cada um, localize `const firebaseConfig = { ... }` e confira se bate com o app Web do console (apiKey, databaseURL, etc.)
 
-```javascript
-const firebaseConfig = {
-    apiKey: "SUA_API_KEY_AQUI",
-    authDomain: "SEU_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://SEU_PROJECT_ID-default-rtdb.firebaseio.com",
-    projectId: "SEU_PROJECT_ID",
-    storageBucket: "SEU_PROJECT_ID.appspot.com",
-    messagingSenderId: "SEU_SENDER_ID",
-    appId: "SEU_APP_ID"
-};
-```
+A gestão usa **Firebase Authentication** (e-mail/senha), não mais senha fixa no código.
 
-3. **SUBSTITUA** pelos seus dados que copiou do Firebase
-4. Procure por esta linha (linha ~515):
-
-```javascript
-const ADMIN_PASSWORD = "minhasenha123";
-```
-
-5. **MUDE** "minhasenha123" para uma senha sua (ex: "minhaSenha@2024")
-
-### 7️⃣ HOSPEDAR O SITE
+### 8️⃣ HOSPEDAR O SITE
 
 #### Opção A: Netlify (Mais Fácil)
 1. Acesse: https://app.netlify.com/drop
@@ -101,7 +94,7 @@ const ADMIN_PASSWORD = "minhasenha123";
 4. Escolha seu projeto
 5. Copie o arquivo HTML para a pasta `public`
 6. Renomeie para `index.html`
-7. Deploy: `firebase deploy`
+7. Deploy do site: `firebase deploy --only hosting` (ou `firebase deploy` para hospedagem + regras do banco)
 
 #### Opção C: Vercel
 1. Acesse: https://vercel.com
@@ -110,47 +103,31 @@ const ADMIN_PASSWORD = "minhasenha123";
 4. Faça upload do arquivo
 5. Deploy!
 
-### 8️⃣ TESTAR
+### 9️⃣ TESTAR
 
-1. Acesse o link do seu site
-2. Clique em "Adicionar Produto"
-3. Digite a senha que você configurou
-4. Adicione um produto de teste
-5. Verifique se aparece na aba "Ver Produtos"
+1. Abra a vitrine (`index.html` no ar) e confira se os anúncios carregam
+2. Abra `marcevel.html`, entre com o **e-mail e senha** do Firebase Authentication
+3. Publique ou edite um anúncio de teste
+4. Se aparecer **PERMISSION_DENIED**, confira o e-mail em `database.rules.json` e se fez deploy das regras (`firebase deploy --only database`)
 
 ## 🔐 SEGURANÇA
 
-### Proteção com Senha
-- Apenas quem souber a senha pode adicionar/excluir produtos
-- Visitantes podem APENAS ver produtos e clicar no WhatsApp
-- NUNCA compartilhe sua senha!
-
-### Melhorar Segurança (Opcional)
-Se quiser mais segurança no Firebase:
-
-```json
-{
-  "rules": {
-    "ads": {
-      ".read": true,
-      ".write": "auth != null"
-    }
-  }
-}
-```
-
-Mas isso requer implementar autenticação.
+### Modelo atual
+- **Vitrine e indicar:** só leitura de `ads` no código; regras permitem `.read: true` para qualquer um
+- **Marcevel:** login com **Firebase Auth**; `.write` em `ads` só para o(s) e-mail(s) definidos nas regras
+- O **apiKey** no HTML não é “segredo”; quem protege os dados são **regras + Auth**
 
 ## ❓ PROBLEMAS COMUNS
 
-### "Erro ao salvar o anúncio"
-- Verifique se copiou TODAS as credenciais do Firebase
-- Confira se o Realtime Database está ativado
-- Verifique se as regras permitem escrita (write: true)
+### "Erro ao salvar o anúncio" / `PERMISSION_DENIED`
+- Você está **logado** no `marcevel.html` (Firebase Auth)?
+- O **e-mail** do usuário em Authentication é **igual** ao que está em `database.rules.json`?
+- Rodou `firebase deploy --only database` (ou publicou as regras no console)?
+- Confira se o Realtime Database está ativado e se o `firebaseConfig` está correto
 
-### "Senha incorreta"
-- Certifique-se de que mudou a senha no código
-- A senha é CASE SENSITIVE (maiúsculas/minúsculas importam)
+### "Não foi possível entrar" no marcevel
+- Crie o usuário em **Authentication → Users**
+- E-mail/senha corretos; senha do Auth é a do console, não uma senha antiga no código
 
 ### Site não carrega produtos
 - Abra o Console do navegador (F12)

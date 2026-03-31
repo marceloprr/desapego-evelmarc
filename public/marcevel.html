@@ -65,6 +65,16 @@
             cursor: pointer;
         }
         .gate button:hover { background: var(--navy-light); }
+        .gate-err { color: var(--red); font-size: 0.85rem; margin: 8px 0; line-height: 1.35; }
+        .signed-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+            font-size: 0.9rem; margin-bottom: 18px; padding: 12px 14px;
+            background: #ecfdf5; border: 1px solid #86efac; border-radius: 8px; color: var(--navy);
+        }
+        .signed-bar .linkish {
+            background: none; border: none; color: var(--blue); cursor: pointer; text-decoration: underline;
+            font: inherit; font-weight: 600; padding: 0;
+        }
         .hidden { display: none !important; }
         .panel {
             background: var(--paper);
@@ -264,13 +274,22 @@
         </header>
 
         <div id="gatePanel" class="gate">
-            <h2>Digite a senha</h2>
+            <h2>Entrar para editar</h2>
+            <p class="hint" style="margin-bottom:12px;">Use o <strong>e-mail e a senha</strong> do usuário criado em Firebase → Authentication. Só esse e-mail pode gravar no banco (veja <code>database.rules.json</code>).</p>
+            <label for="gateEmail" style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:6px;">E-mail</label>
+            <input type="email" id="gateEmail" placeholder="seu@email.com" autocomplete="username">
+            <label for="gatePassword" style="display:block;font-weight:600;font-size:0.85rem;margin:10px 0 6px;">Senha</label>
             <input type="password" id="gatePassword" placeholder="Senha" autocomplete="current-password">
+            <p id="gateErr" class="gate-err hidden" role="alert"></p>
             <button type="button" id="gateBtn">Entrar</button>
-            <p class="hint" style="margin-top:12px;">A sessão vale até você fechar esta aba.</p>
+            <p class="hint" style="margin-top:12px;">A sessão do Firebase permanece neste navegador até você sair ou limpar dados do site.</p>
         </div>
 
         <div id="editorMain" class="hidden">
+            <div id="signedBar" class="signed-bar">
+                <span>Conectado como <strong id="signedEmail"></strong></span>
+                <button type="button" class="linkish" id="signOutBtn">Sair</button>
+            </div>
             <section class="panel" id="formPanel">
                 <h2 id="formHeading">Novo anúncio</h2>
                 <form id="adForm" onsubmit="return false;">
@@ -336,14 +355,20 @@
     </div>
 
     <footer class="site-footer">
-        <p>Área administrativa: ao entrar, uma marca de sessão fica no <strong>armazenamento da aba</strong> (sessionStorage) até você fechar o navegador. Os anúncios são guardados no Firebase (Google). Não usamos cookies de publicidade. Dados pessoais tratados conforme a LGPD (Lei nº 13.709/2018). <a href="index.html">Vitrine pública</a> · <a href="indicar.html">Página para quem indica</a></p>
+        <p>Área administrativa: o login usa <strong>Firebase Authentication</strong> (sessão no navegador). A vitrine e a página de indicação só <strong>leem</strong> os anúncios; só usuários autenticados autorizados nas <strong>regras do banco</strong> podem gravar. Os anúncios ficam no Firebase (Google). Dados pessoais tratados conforme a LGPD (Lei nº 13.709/2018). <a href="index.html">Vitrine pública</a> · <a href="indicar.html">Página para quem indica</a></p>
     </footer>
 
     <div id="adminToast" class="toast-admin" role="status" aria-live="polite">Copiado</div>
 
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
     <script>
+        /**
+         * firebaseConfig igual à vitrine (identificação do app no Firebase).
+         * Aqui também usamos Firebase Auth: depois do login, o RTDB aceita gravação em /ads
+         * só se auth.token.email coincidir com database.rules.json.
+         */
         const firebaseConfig = {
             apiKey: "AIzaSyD4AsJLWGN-YhcdLIMhelIwnC-jMJAFoy4",
             authDomain: "desapego-evelmarc.firebaseapp.com",
@@ -355,11 +380,10 @@
             measurementId: "G-K5BEJ4P9SR"
         };
 
-        const ADMIN_PASSWORD = 'marcevel';
         const WHATSAPP_NUMBER = '5511999343464';
-        const SESSION_KEY = 'desapego_listings_unlocked';
 
         firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
         const database = firebase.database();
 
         const MAX_PHOTOS = 24;
@@ -419,34 +443,52 @@
         const gatePanel = document.getElementById('gatePanel');
         const editorMain = document.getElementById('editorMain');
 
-        function isUnlocked() {
-            return sessionStorage.getItem(SESSION_KEY) === '1';
+        function isSignedIn() {
+            return !!auth.currentUser;
         }
 
-        function setUnlocked() {
-            sessionStorage.setItem(SESSION_KEY, '1');
+        function showGate() {
+            gatePanel.classList.remove('hidden');
+            editorMain.classList.add('hidden');
         }
 
         function showMain() {
             gatePanel.classList.add('hidden');
             editorMain.classList.remove('hidden');
+            const u = auth.currentUser;
+            const el = document.getElementById('signedEmail');
+            if (el) el.textContent = u && u.email ? u.email : '—';
         }
 
-        document.getElementById('gateBtn').addEventListener('click', () => {
-            const p = document.getElementById('gatePassword').value;
-            if (p !== ADMIN_PASSWORD) {
-                alert('Senha incorreta.');
+        auth.onAuthStateChanged((user) => {
+            if (user) showMain();
+            else showGate();
+        });
+
+        document.getElementById('gateBtn').addEventListener('click', async () => {
+            const email = document.getElementById('gateEmail').value.trim();
+            const password = document.getElementById('gatePassword').value;
+            const errEl = document.getElementById('gateErr');
+            errEl.classList.add('hidden');
+            errEl.textContent = '';
+            if (!email || !password) {
+                errEl.textContent = 'Informe e-mail e senha.';
+                errEl.classList.remove('hidden');
                 return;
             }
-            setUnlocked();
-            showMain();
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (e) {
+                errEl.textContent = 'Não foi possível entrar. Confira e-mail e senha, crie o usuário em Firebase → Authentication e use o mesmo e-mail em database.rules.json.';
+                errEl.classList.remove('hidden');
+            }
         });
 
         document.getElementById('gatePassword').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') document.getElementById('gateBtn').click();
         });
 
-        if (isUnlocked()) showMain();
+        document.getElementById('signOutBtn').addEventListener('click', () => auth.signOut());
 
         bindPriceMask();
 
@@ -705,7 +747,7 @@
         }
 
         window._editAd = function(id) {
-            if (!isUnlocked()) return;
+            if (!isSignedIn()) return;
             const ad = ads.find(a => a.firebaseId === id);
             if (!ad) return;
             editingId = id;
@@ -730,7 +772,7 @@
         };
 
         window._toggle = async function(id) {
-            if (!isUnlocked()) return;
+            if (!isSignedIn()) return;
             const ad = ads.find(a => a.firebaseId === id);
             if (!ad) return;
             const next = !isActive(ad);
@@ -742,7 +784,7 @@
         };
 
         window._toggleSold = async function(id) {
-            if (!isUnlocked()) return;
+            if (!isSignedIn()) return;
             const ad = ads.find(a => a.firebaseId === id);
             if (!ad) return;
             const next = !isSold(ad);
@@ -754,7 +796,7 @@
         };
 
         window._delete = async function(id) {
-            if (!isUnlocked()) return;
+            if (!isSignedIn()) return;
             if (!confirm('Excluir este anúncio permanentemente?')) return;
             try {
                 await database.ref('ads/' + id).remove();
@@ -766,19 +808,19 @@
 
         document.getElementById('listContainer').addEventListener('click', function(e) {
             const b = e.target.closest('button.btn-copy-link[data-aid]');
-            if (!b || !isUnlocked()) return;
+            if (!b || !isSignedIn()) return;
             const id = b.getAttribute('data-aid');
             if (id) window._copyAdLink(id);
         });
 
         document.getElementById('editLinkCopy').addEventListener('click', function() {
-            if (!isUnlocked()) return;
+            if (!isSignedIn()) return;
             const inp = document.getElementById('editLinkUrl');
             if (inp && inp.value) copyToClipboardAdmin(inp.value);
         });
 
         document.getElementById('submitBtn').addEventListener('click', async () => {
-            if (!isUnlocked()) {
+            if (!isSignedIn()) {
                 alert('Digite a senha para entrar primeiro.');
                 return;
             }
