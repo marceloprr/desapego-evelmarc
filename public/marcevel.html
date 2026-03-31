@@ -225,6 +225,9 @@
         }
         .row-info h3 { font-size: 0.95rem; margin-bottom: 4px; }
         .row-info .meta { font-size: 0.8rem; color: var(--muted); }
+        .row-info .meta .row-stock-many { color: #15803d; font-weight: 600; }
+        .row-info .meta .row-stock-many strong { font-weight: 700; }
+        .row-info .meta .row-stock-last { color: var(--red); font-weight: 600; }
         .row-actions { display: flex; flex-direction: column; gap: 6px; }
         .row-actions button {
             padding: 6px 12px;
@@ -802,7 +805,9 @@
                                 ${sold ? '<span class="badge badge-sold">Vendido</span>' : ''}
                                 ${dest ? '<span class="badge badge-destaque">Destaque</span>' : ''}
                             </h3>
-                            <div class="meta">Estoque <strong>${stk}</strong> · Prioridade ${pri} · ${price}</div>
+                            <div class="meta">${stk > 1
+                                ? 'Estoque: <span class="row-stock-many"><strong>' + stk + '</strong> disponíveis</span> · Prioridade ' + pri + ' · ' + price
+                                : 'Estoque: <span class="row-stock-last">Última Unidade</span> · Prioridade ' + pri + ' · ' + price}</div>
                         </div>
                         <div class="row-actions">
                             <button type="button" class="btn-copy-link" data-aid="${escapeHtml(ad.firebaseId)}">Copiar link</button>

@@ -89,7 +89,10 @@
         }
         .ad-row h3 { font-size: 0.95rem; font-weight: 700; color: var(--us-blue); margin-bottom: 4px; }
         .ad-row .price { font-size: 0.85rem; font-weight: 600; color: var(--us-red); margin-bottom: 4px; }
-        .ad-row .stock-hint { font-size: 0.78rem; font-weight: 600; color: var(--us-blue-soft); margin-bottom: 10px; }
+        .ad-row .stock-hint { font-size: 0.78rem; font-weight: 600; margin-bottom: 10px; }
+        .ad-row .stock-hint--many { color: #15803d; }
+        .ad-row .stock-hint--many .stock-qty { font-weight: 700; }
+        .ad-row .stock-hint--last { color: var(--us-red); letter-spacing: 0.02em; }
         .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
         button {
             padding: 8px 14px;
@@ -246,7 +249,7 @@
 
         function stockLabel(n) {
             if (n <= 0) return 'Esgotado';
-            if (n === 1) return '1 unidade';
+            if (n === 1) return 'Última Unidade';
             return n + ' unidades';
         }
 
@@ -302,7 +305,9 @@
 
         function buildStatusText(ad, url) {
             const n = stockNum(ad);
-            const stockLine = n > 1 ? '\n📦 ' + stockLabel(n) + ' disponíveis' : '';
+            let stockLine = '';
+            if (n > 1) stockLine = '\n📦 ' + n + ' disponíveis';
+            else if (n === 1) stockLine = '\n⚠️ Última Unidade';
             return '📌 ' + (ad.title || 'Anúncio') + '\n💰 ' + formatPrice(ad) + stockLine + '\n\n' + url;
         }
 
@@ -346,7 +351,9 @@
                 const price = escapeHtml(formatPrice(ad));
                 const fid = escapeHtml(ad.firebaseId);
                 const sn = stockNum(ad);
-                const stockRow = sn > 1 ? `<div class="stock-hint">${escapeHtml(stockLabel(sn))} disponíveis</div>` : '';
+                const stockRow = sn > 1
+                    ? `<div class="stock-hint stock-hint--many"><span class="stock-qty">${escapeHtml(String(sn))}</span> disponíveis</div>`
+                    : `<div class="stock-hint stock-hint--last">Última Unidade</div>`;
                 return `
                     <div class="ad-row" data-fid="${fid}">
                         ${thumb ? `<img src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async">` : '<div></div>'}

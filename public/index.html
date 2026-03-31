@@ -277,16 +277,32 @@
         .ad-stock {
             font-size: 0.8125rem;
             font-weight: 600;
-            color: var(--us-blue-soft);
             margin-bottom: 8px;
+        }
+
+        .ad-stock--many {
+            color: #15803d;
+        }
+
+        .ad-stock--many .ad-stock-qty {
+            font-weight: 700;
+            font-size: 0.9375rem;
+        }
+
+        .ad-stock--last {
+            color: var(--us-red);
+            letter-spacing: 0.02em;
         }
 
         .modal-stock {
             font-size: 0.9rem;
             font-weight: 600;
-            color: var(--us-blue-soft);
             margin-bottom: 10px;
         }
+
+        .modal-stock.modal-stock--many { color: #15803d; }
+        .modal-stock.modal-stock--many .modal-stock-qty { font-weight: 700; font-size: 1.05em; }
+        .modal-stock.modal-stock--last { color: var(--us-red); }
 
         .ad-title {
             font-size: 1.05rem;
@@ -715,14 +731,14 @@
 
         function stockLabel(n) {
             if (n <= 0) return 'Esgotado';
-            if (n === 1) return '1 unidade disponível';
+            if (n === 1) return 'Última Unidade';
             return n + ' unidades disponíveis';
         }
 
         function buildWhatsAppMessage(ad) {
             const titulo = (ad && ad.title ? String(ad.title) : 'este item').trim() || 'este item';
             const n = stockNum(ad);
-            const stockBit = n > 1 ? ' [há ' + n + ' unidades à venda]' : '';
+            const stockBit = n > 1 ? ' [há ' + n + ' unidades à venda]' : (n === 1 ? ' [Última Unidade]' : '');
             if (REF_REFERER) {
                 return REF_REFERER + ' me indicou seu desapego e tenho interesse no produto: ' + titulo + stockBit;
             }
@@ -1034,8 +1050,8 @@
                         const price = escapeHtml(formatPrice(ad));
                         const stk = stockNum(ad);
                         const stockHtml = stk > 1
-                            ? `<div class="ad-stock">${escapeHtml(stockLabel(stk))}</div>`
-                            : '';
+                            ? `<div class="ad-stock ad-stock--many"><span class="ad-stock-qty">${escapeHtml(String(stk))}</span> disponíveis</div>`
+                            : `<div class="ad-stock ad-stock--last">Última Unidade</div>`;
                         const waMsg = buildWhatsAppMessage(ad);
                         const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMsg);
                         const fid = escapeHtml(ad.firebaseId);
@@ -1188,14 +1204,17 @@
             const modalStockEl = document.getElementById('modalStock');
             const sn = stockNum(ad);
             if (modalStockEl) {
+                modalStockEl.classList.remove('modal-stock--many', 'modal-stock--last');
                 if (sn > 1) {
-                    modalStockEl.textContent = stockLabel(sn);
+                    modalStockEl.classList.add('modal-stock--many');
+                    modalStockEl.innerHTML = '<span class="modal-stock-qty">' + escapeHtml(String(sn)) + '</span> disponíveis';
                     modalStockEl.hidden = false;
                     modalStockEl.removeAttribute('hidden');
                 } else {
-                    modalStockEl.textContent = '';
-                    modalStockEl.hidden = true;
-                    modalStockEl.setAttribute('hidden', '');
+                    modalStockEl.classList.add('modal-stock--last');
+                    modalStockEl.textContent = 'Última Unidade';
+                    modalStockEl.hidden = false;
+                    modalStockEl.removeAttribute('hidden');
                 }
             }
             document.getElementById('modalTitle').textContent = ad.title || 'Anúncio';
