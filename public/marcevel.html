@@ -7,7 +7,7 @@
     <title>Gerenciar anúncios — Desapego</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --navy: #0f172a;
@@ -115,15 +115,65 @@
             margin-bottom: 18px;
         }
         .form-group { margin-bottom: 18px; }
+        .form-section-admin {
+            margin: 22px 0;
+            padding: 16px 0;
+            border-top: 1px solid var(--border);
+        }
+        /* Menos espaço entre “Salvar” do template e a seção Fotos */
+        #adForm .ad-editor-form-scroll > .form-section-admin:first-of-type {
+            margin-bottom: 4px;
+            padding-bottom: 4px;
+        }
+        #adForm .ad-editor-form-scroll > .form-section-admin:first-of-type > .form-group {
+            margin-bottom: 0;
+        }
+        #adForm .ad-editor-form-scroll > .form-section-admin:first-of-type + .form-group {
+            margin-top: 10px;
+        }
+        .form-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
         label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; }
-        input[type="text"], textarea {
+        input[type="text"], input[type="date"], textarea, select {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid var(--border);
             font-size: 1rem;
         }
+        select { background: #fff; cursor: pointer; }
         textarea { min-height: 100px; resize: vertical; }
         .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+        .form-row-price-discount {
+            display: grid;
+            grid-template-columns: 1fr minmax(140px, 200px);
+            gap: 0 20px;
+            margin-bottom: 18px;
+            align-items: start;
+        }
+        .form-row-price-discount .form-group { margin-bottom: 0; }
+        @media (max-width: 640px) {
+            .form-row-price-discount { grid-template-columns: 1fr; gap: 0; }
+            .form-row-price-discount .form-group:first-child { margin-bottom: 18px; }
+        }
+        .price-effective-preview {
+            font-size: 0.9rem;
+            color: #15803d;
+            font-weight: 600;
+            margin-top: 8px;
+            margin-bottom: 0;
+            line-height: 1.35;
+        }
+        .price-effective-preview.is-warn {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.82rem;
+        }
         .check-row {
             display: flex;
             align-items: center;
@@ -208,13 +258,26 @@
         .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--navy); }
         .list { display: flex; flex-direction: column; gap: 12px; }
         .row {
-            display: grid;
-            grid-template-columns: 72px 1fr auto;
-            gap: 14px;
-            align-items: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
             padding: 14px;
             border: 1px solid var(--border);
             background: #fff;
+        }
+        .row-main {
+            display: grid;
+            grid-template-columns: 72px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .row-thumb-placeholder {
+            width: 72px;
+            height: 72px;
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
         }
         .row.inactive { opacity: 0.55; background: #f8fafc; }
         .row img {
@@ -225,10 +288,27 @@
         }
         .row-info h3 { font-size: 0.95rem; margin-bottom: 4px; }
         .row-info .meta { font-size: 0.8rem; color: var(--muted); }
-        .row-info .meta .row-stock-many { color: #15803d; font-weight: 600; }
+        .row-info .meta .row-stock-many { color: var(--navy); font-weight: 600; }
         .row-info .meta .row-stock-many strong { font-weight: 700; }
+        .row-info .meta .meta-price { color: #15803d; font-weight: 700; }
+        .row-info .meta .meta-price-was { font-weight: 600; color: var(--muted); text-decoration: line-through; font-size: 0.9em; }
         .row-info .meta .row-stock-last { color: var(--red); font-weight: 600; }
-        .row-actions { display: flex; flex-direction: column; gap: 6px; }
+        .row-info .meta-sale {
+            font-size: 0.76rem;
+            margin-top: 6px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+        .row-actions {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding-top: 10px;
+            margin-top: 2px;
+            border-top: 1px solid #e8eef5;
+        }
         .row-actions button {
             padding: 6px 12px;
             font-size: 0.8rem;
@@ -245,6 +325,18 @@
             font-weight: 600;
         }
         .row-actions button.btn-copy-link:hover { background: #eff6ff; }
+        .row-actions button.btn-wa-text {
+            color: #0d9488;
+            border-color: #99f6e4;
+            font-weight: 600;
+        }
+        .row-actions button.btn-wa-text:hover { background: #f0fdfa; }
+        .row-actions button.btn-wa-propaganda {
+            color: #7c3aed;
+            border-color: #ddd6fe;
+            font-weight: 600;
+        }
+        .row-actions button.btn-wa-propaganda:hover { background: #f5f3ff; }
         .toast-admin {
             position: fixed;
             bottom: 24px;
@@ -281,6 +373,48 @@
         .badge-sold { background: #fef3c7; color: #92400e; }
         .badge-destaque { background: linear-gradient(135deg, #fde68a, #fbbf24); color: #78350f; font-weight: 700; }
         .row.sold:not(.inactive) { box-shadow: inset 3px 0 0 #d97706; }
+        .row.depleted {
+            border-color: #b45309;
+            box-shadow: inset 4px 0 0 #c2410c, 0 0 0 1px rgba(194, 65, 12, 0.12);
+            background: linear-gradient(180deg, #fff7ed 0%, #fff 48px);
+        }
+        .row.depleted.inactive { opacity: 1; background: linear-gradient(180deg, #fff1e6 0%, #f8fafc 52px); }
+        .admin-banner-vendido {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 0 0 10px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .admin-banner-vendido-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: none;
+            opacity: 0.95;
+        }
+        .row-sold-progress {
+            margin: 0 0 8px;
+            padding: 7px 11px;
+            border-radius: 6px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .row-info .meta .row-stock-zero { color: #9a3412; font-weight: 700; }
         footer.site-footer {
             max-width: 900px;
             margin: 0 auto;
@@ -294,13 +428,840 @@
         }
         footer.site-footer a { color: var(--blue); }
         footer.site-footer a:hover { text-decoration: underline; }
+
+        .admin-list-toolbar {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .admin-sort-mode {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e8eef5;
+            font-size: 0.85rem;
+        }
+        .admin-sort-label {
+            font-weight: 600;
+            color: var(--navy);
+            margin-right: 4px;
+        }
+        .admin-sort-mode label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0;
+        }
+        .admin-sort-mode input { width: auto; margin: 0; cursor: pointer; }
+        .btn-pri {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--navy);
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        .btn-pri:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
+        .btn-pri:disabled { opacity: 0.35; cursor: not-allowed; }
+        .pri-inline { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+        .admin-list-toolbar input[type="search"] {
+            width: 100%;
+            max-width: 400px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .category-chips-admin {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+        .category-chips-admin .cat-chip {
+            padding: 7px 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--navy);
+            cursor: pointer;
+            border-radius: 6px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .category-chips-admin .cat-chip:hover { background: #f1f5f9; }
+        .category-chips-admin .cat-chip.is-active {
+            background: var(--navy);
+            color: #fff;
+            border-color: var(--navy);
+        }
+        .admin-sold-filter {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            color: var(--navy);
+            cursor: pointer;
+            max-width: 520px;
+        }
+        .admin-sold-filter input {
+            width: auto;
+            margin-top: 3px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .admin-sold-filter span { cursor: pointer; }
+        .admin-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        .admin-pagination button {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--navy);
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .admin-pagination button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .badge-cat { background: #e0e7ff; color: #3730a3; }
+        .badge-hist { background: #f1f5f9; color: #475569; font-weight: 600; }
+        .sale-history-list {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0 0;
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        .sale-history-list > li {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .sale-history-list > li:last-child { border-bottom: none; }
+        .sale-history-line { font-weight: 600; color: var(--navy); }
+        .sale-history-sub {
+            margin-top: 4px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+        .sale-history-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .sale-history-item-body { flex: 1; min-width: 0; }
+        button.btn-sale-hist-del {
+            flex-shrink: 0;
+            margin-top: 2px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            background: #fff;
+            color: var(--red);
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button.btn-sale-hist-del:hover { background: #fef2f2; }
+        button.btn-sale-hist-del:disabled { opacity: 0.5; cursor: not-allowed; }
+        .sale-history-actions {
+            display: flex;
+            flex-shrink: 0;
+            flex-direction: column;
+            gap: 6px;
+            align-items: stretch;
+        }
+        button.btn-sale-hist-edit {
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid #93c5fd;
+            border-radius: 6px;
+            background: #fff;
+            color: #1d4ed8;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button.btn-sale-hist-edit:hover { background: #eff6ff; }
+        button.btn-sale-hist-edit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        body.modal-open { overflow: hidden; }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: rgba(15, 23, 42, 0.45);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+        .modal-overlay.hidden { display: none !important; }
+        #adEditorModal.modal-overlay {
+            z-index: 8000;
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+        .modal-sheet {
+            width: 100%;
+            max-width: 440px;
+            margin: auto 0;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px 22px 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+        .modal-sheet.modal-sheet--wide {
+            max-width: 980px;
+            margin: 0;
+            max-height: calc(100vh - 24px);
+            overflow-y: auto;
+        }
+        /* Editor de anúncio: formulário rola; Publicar / Fechar fixos no rodapé do modal */
+        #adEditorModal .modal-sheet.modal-sheet--wide.modal-sheet--ad-editor {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0;
+            height: calc(100vh - 24px);
+            max-height: calc(100vh - 24px);
+        }
+        #adEditorModal .modal-sheet--ad-editor #formPanel.panel {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+        #adEditorModal .ad-editor-form-layout {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+        #adEditorModal .ad-editor-form-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 44px 22px 20px;
+        }
+        #adEditorModal .ad-editor-footer {
+            flex-shrink: 0;
+            padding: 12px 22px 18px;
+            border-top: 1px solid var(--border);
+            background: var(--paper);
+            box-shadow: 0 -8px 20px rgba(15, 23, 42, 0.07);
+        }
+        #adEditorModal .ad-editor-footer .btn-row {
+            margin: 0;
+            justify-content: flex-end;
+        }
+        .modal-sheet.modal-sheet--wide .panel {
+            margin-bottom: 0;
+            border: none;
+            padding: 0;
+            background: transparent;
+        }
+        .modal-close-x {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy);
+        }
+        .modal-close-x:hover { background: #f1f5f9; }
+        .modal-sheet h2 {
+            font-family: 'Libre Baskerville', Georgia, serif;
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+        }
+        .modal-ad-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 14px;
+            line-height: 1.35;
+        }
+        .modal-sheet .form-group { margin-bottom: 14px; }
+        .modal-sheet label { font-size: 0.8rem; }
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .modal-fieldset-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+        .modal-radio-row label {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            line-height: 1.35;
+        }
+        .modal-radio-row input { margin-top: 3px; flex-shrink: 0; }
+        .modal-radio-row label:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+
+        #adminMessageModal.modal-overlay { z-index: 9200; }
+        #adminMessageModalTitle.is-success { color: #166534; }
+        #adminMessageModalTitle.is-error { color: #b91c1c; }
+        #adminMessageModalBody.is-success { color: #166534; font-weight: 600; }
+        #adminMessageModalBody.is-error { color: #b91c1c; font-weight: 500; white-space: pre-wrap; }
+
+        #waPropagandaModal.modal-overlay {
+            z-index: 9400;
+            align-items: center;
+            padding: 20px clamp(16px, 6vw, 48px);
+            overflow-y: auto;
+        }
+        #waPropagandaModal .modal-sheet--wa-propaganda {
+            max-width: min(440px, 100%);
+            position: relative;
+            padding-top: 18px;
+            overflow: visible;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .wa-propaganda-hint {
+            margin: 0 0 10px;
+            line-height: 1.45;
+        }
+        .wa-propaganda-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            margin: 10px 0 0;
+        }
+        .wa-propaganda-nav-pos {
+            font-size: 0.85rem;
+            color: var(--muted, #64748b);
+            min-width: 4.5em;
+            text-align: center;
+        }
+        .wa-propaganda-share-below {
+            display: flex;
+            justify-content: center;
+            margin: 0 0 12px;
+        }
+        .wa-propaganda-share-below .btn-primary {
+            width: 100%;
+            max-width: min(304px, 100%);
+        }
+        .wa-pro-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 4px 0 8px;
+        }
+        .wa-pro-wrap:has(.wa-pro-card--sold) {
+            padding: 28px clamp(12px, 5vw, 36px) 36px;
+            margin: -12px 0 8px;
+            overflow: visible;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .wa-pro-card {
+            position: relative;
+            width: 100%;
+            max-width: 304px;
+            aspect-ratio: 9 / 16;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 16px 48px rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #0a1612;
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        }
+        .wa-pro-card.wa-pro-card--sold {
+            overflow: visible !important;
+            max-width: min(304px, 100%);
+            background: linear-gradient(165deg, #2a2d34 0%, #1a1c22 45%, #12141a 100%);
+            border-color: rgba(186, 198, 214, 0.42);
+            box-shadow:
+                0 16px 48px rgba(15, 23, 42, 0.32),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .wa-pro-card--sold .wa-pro-bgimg {
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        /* Largura = 100% do cartão; altura proporcional (faixas em fotos horizontais; corta topo/rodapé se retrato for mais alto que o quadro). */
+        .wa-pro-bgimg {
+            position: absolute;
+            inset: 0;
+            background-color: #0f172a;
+            background-repeat: no-repeat;
+            background-size: 100% auto;
+            background-position: center center;
+        }
+        .wa-pro-scrim {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: 18px;
+        }
+        /* Base da foto visível; depois prata/grafite (antes era verde) */
+        .wa-pro-card--sold .wa-pro-scrim {
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0) 0%,
+                rgba(0, 0, 0, 0) 36%,
+                rgba(55, 58, 68, 0.14) 40%,
+                rgba(38, 40, 48, 0.42) 56%,
+                rgba(24, 26, 32, 0.78) 74%,
+                rgba(14, 15, 20, 0.97) 100%
+            );
+        }
+        .wa-pro-card--urgency .wa-pro-scrim {
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0) 0%,
+                rgba(0, 0, 0, 0) 38%,
+                rgba(6, 95, 70, 0.08) 40%,
+                rgba(5, 58, 42, 0.36) 58%,
+                rgba(4, 40, 32, 0.68) 78%,
+                rgba(3, 26, 20, 0.92) 100%
+            );
+        }
+        /* Cartão “oferta”: vinheta leve só no rodapé — foto quase sem “faixa preta” */
+        .wa-pro-card--hot .wa-pro-scrim {
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0) 0%,
+                rgba(0, 0, 0, 0) 58%,
+                rgba(15, 23, 42, 0.12) 78%,
+                rgba(15, 23, 42, 0.28) 100%
+            );
+        }
+        .wa-pro-card--hot .wa-pro-inner {
+            container-type: inline-size;
+            container-name: wa-pro-card;
+            padding: 38px 20px 34px;
+        }
+        .wa-pro-card--hot .wa-pro-top {
+            gap: clamp(32px, 10.5cqi, 58px);
+            justify-content: center;
+            padding: 26px 10px 22px;
+        }
+        /* Contorno nítido (blur 0) — evita serrilhado do text-stroke + gradiente */
+        .wa-pro-card--hot .wa-pro-urgency,
+        .wa-pro-card--hot .wa-pro-stock,
+        .wa-pro-price-hero,
+        .wa-pro-discount-shout,
+        .wa-pro-card--hot .wa-pro-title {
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+        /* Preço: verde sólido vivo + borda escura nítida (sem gradiente no texto) */
+        .wa-pro-price-hero {
+            font-size: clamp(1.35rem, 11.5cqi, 2.2rem);
+            font-weight: 900;
+            line-height: 1.38;
+            margin-top: 0;
+            letter-spacing: 0.06em;
+            background: none;
+            -webkit-background-clip: border-box;
+            background-clip: border-box;
+            color: #4ade80;
+            -webkit-text-fill-color: #4ade80;
+            filter: none;
+            text-shadow:
+                -1px -1px 0 #052e16,
+                1px -1px 0 #052e16,
+                -1px 1px 0 #052e16,
+                1px 1px 0 #052e16,
+                0 -1px 0 #052e16,
+                0 1px 0 #052e16,
+                -1px 0 0 #052e16,
+                1px 0 0 #052e16,
+                -2px 0 0 #022c22,
+                2px 0 0 #022c22,
+                0 -2px 0 #022c22,
+                0 2px 0 #022c22;
+        }
+        .wa-pro-discount-shout {
+            font-size: clamp(1.02rem, 6.8cqi, 1.32rem);
+            font-weight: 900;
+            line-height: 1.7;
+            margin-top: 0;
+            letter-spacing: 0.1em;
+            color: #fca5a5;
+            filter: none;
+            text-shadow:
+                -1px -1px 0 #7f1d1d,
+                1px -1px 0 #7f1d1d,
+                -1px 1px 0 #7f1d1d,
+                1px 1px 0 #7f1d1d,
+                0 -1px 0 #7f1d1d,
+                0 1px 0 #7f1d1d,
+                -1px 0 0 #7f1d1d,
+                1px 0 0 #7f1d1d;
+        }
+        /* Azul legível na foto + contorno marinho escuro (sem apagar) */
+        .wa-pro-card--hot .wa-pro-urgency {
+            color: #bfdbfe;
+            font-size: clamp(1.5rem, 9.5cqi, 2.35rem);
+            line-height: 1.52;
+            letter-spacing: 0.05em;
+            padding: 0 4px;
+            max-width: 100%;
+            filter: none;
+            text-shadow:
+                -1px -1px 0 #0f172a,
+                1px -1px 0 #0f172a,
+                -1px 1px 0 #0f172a,
+                1px 1px 0 #0f172a,
+                0 -1px 0 #0f172a,
+                0 1px 0 #0f172a,
+                -1px 0 0 #0f172a,
+                1px 0 0 #0f172a;
+        }
+        .wa-pro-card--hot .wa-pro-stock {
+            color: #fef08a;
+            font-weight: 800;
+            font-size: clamp(0.92rem, 4.8cqi, 1.08rem);
+            margin-top: 0;
+            line-height: 1.85;
+            letter-spacing: 0.04em;
+            padding: 0 4px;
+            filter: none;
+            text-shadow:
+                -1px -1px 0 #422006,
+                1px -1px 0 #422006,
+                -1px 1px 0 #422006,
+                1px 1px 0 #422006,
+                0 -1px 0 #422006,
+                0 1px 0 #422006,
+                -1px 0 0 #422006,
+                1px 0 0 #422006;
+        }
+        .wa-pro-card--hot .wa-pro-title {
+            margin: 32px 0 18px;
+            line-height: 1.7;
+            padding: 0 6px;
+            color: #f8fafc;
+            filter: none;
+            text-shadow:
+                -1px -1px 0 #0f172a,
+                1px -1px 0 #0f172a,
+                -1px 1px 0 #0f172a,
+                1px 1px 0 #0f172a,
+                0 -1px 0 #0f172a,
+                0 1px 0 #0f172a,
+                -1px 0 0 #0f172a,
+                1px 0 0 #0f172a;
+        }
+        .wa-pro-card--hot .wa-pro-foot {
+            margin-top: 6px;
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-transform: none;
+        }
+        .wa-pro-card--hot .wa-pro-foot-cta {
+            font-size: clamp(0.92rem, 5.2cqi, 1.18rem);
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            line-height: 1.35;
+            color: #fff;
+            text-shadow:
+                -1px -1px 0 #0f172a,
+                1px -1px 0 #0f172a,
+                -1px 1px 0 #0f172a,
+                1px 1px 0 #0f172a,
+                0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+        .wa-pro-card--hot .wa-pro-foot-fingers {
+            font-size: clamp(1.05rem, 6cqi, 1.42rem);
+            line-height: 1;
+            letter-spacing: 0.12em;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+        }
+        .wa-pro-inner {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 20px 16px 18px;
+            text-align: center;
+            color: #fff;
+        }
+        .wa-pro-card--sold .wa-pro-inner {
+            padding: 6px 4px 10px;
+            min-height: 100%;
+            overflow: visible;
+            container-type: inline-size;
+            container-name: wa-pro-card;
+        }
+        .wa-pro-top {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            gap: 6px;
+            position: relative;
+        }
+        .wa-pro-card--sold .wa-pro-top {
+            min-height: min-content;
+            overflow: visible;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        .wa-pro-letter-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow: visible;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .wa-pro-card--sold .wa-pro-letter-wrap {
+            justify-content: center;
+            padding: 0 12px;
+            max-width: 100%;
+        }
+        .wa-pro-letter {
+            position: relative;
+            z-index: 1;
+            font-family: 'Libre Baskerville', Georgia, serif;
+            font-size: clamp(5.2rem, 30vw, 8.6rem);
+            font-weight: 700;
+            font-style: italic;
+            line-height: 0.78;
+            letter-spacing: -0.05em;
+            background: linear-gradient(
+                168deg,
+                #ecfccb 0%,
+                #86efac 18%,
+                #22c55e 42%,
+                #15803d 72%,
+                #14532d 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 0 rgba(20, 83, 45, 0.55))
+                drop-shadow(0 8px 28px rgba(22, 163, 74, 0.45))
+                drop-shadow(0 0 48px rgba(74, 222, 128, 0.25));
+        }
+        /* V “vendido”: Covered By Your Grace (manuscrito), espelhado horizontalmente */
+        .wa-pro-card--sold .wa-pro-letter {
+            font-family: 'Covered By Your Grace', 'Segoe Print', cursive;
+            font-style: normal;
+            font-weight: 400;
+            letter-spacing: 0;
+            font-size: clamp(12rem, 72vmin, 32rem);
+            line-height: 0.72;
+            margin: -6px 0 -4px;
+            /* Leve deslocamento à direita (antes foi demais com flex-end + 40cqi) */
+            margin-left: clamp(28px, 15cqi, 88px);
+            max-width: none;
+            flex-shrink: 0;
+            display: block;
+            transform: scaleX(-1);
+            padding: 0 0.06em;
+            box-sizing: content-box;
+            overflow: visible;
+            filter: drop-shadow(0 4px 0 rgba(20, 83, 45, 0.5));
+        }
+        @supports (width: 1cqi) {
+            .wa-pro-card--sold .wa-pro-letter {
+                font-size: clamp(12rem, min(115cqi, 34rem), 34rem);
+            }
+        }
+        @media (max-width: 520px) {
+            .wa-pro-wrap:has(.wa-pro-card--sold) {
+                padding-left: max(16px, env(safe-area-inset-left, 0px));
+                padding-right: max(16px, env(safe-area-inset-right, 0px));
+            }
+            .wa-pro-card--sold .wa-pro-inner {
+                padding-left: 2px;
+                padding-right: 2px;
+            }
+            .wa-pro-card--sold .wa-pro-letter-wrap {
+                justify-content: center;
+                padding: 0 8px;
+            }
+            .wa-pro-card--sold .wa-pro-letter {
+                font-size: clamp(11rem, 64vmin, 26rem);
+                margin-left: clamp(18px, 11cqi, 56px);
+            }
+            @supports (width: 1cqi) {
+                .wa-pro-card--sold .wa-pro-letter {
+                    font-size: clamp(11rem, min(102cqi, 28rem), 28rem);
+                }
+            }
+        }
+        .wa-pro-subhead {
+            position: relative;
+            z-index: 1;
+            font-size: clamp(1rem, 4.2vw, 1.35rem);
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+            color: #dcfce7;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4), 0 0 20px rgba(34, 197, 94, 0.25);
+        }
+        .wa-pro-card--sold .wa-pro-subhead {
+            font-size: clamp(1.02rem, 3.45vw, 1.32rem);
+            font-weight: 900;
+            letter-spacing: 0.28em;
+            text-indent: 0.28em;
+            margin-top: 12px;
+            color: #fff7d6;
+            text-shadow:
+                0 0 22px rgba(253, 224, 71, 0.55),
+                0 0 42px rgba(250, 204, 21, 0.35),
+                0 2px 0 rgba(120, 53, 15, 0.35),
+                0 3px 14px rgba(0, 0, 0, 0.55);
+        }
+        @supports (width: 1cqi) {
+            .wa-pro-card--sold .wa-pro-subhead {
+                font-size: clamp(1.02rem, 9.5cqi, 1.32rem);
+            }
+        }
+        .wa-pro-card--sold .wa-pro-title {
+            margin-top: 3px;
+        }
+        .wa-pro-urgency {
+            font-size: clamp(1.05rem, 4.5vw, 1.42rem);
+            font-weight: 800;
+            line-height: 1.25;
+            color: #fff7ed;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+            padding: 0 4px;
+        }
+        .wa-pro-stock {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #fed7aa;
+            margin-top: 8px;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+        }
+        .wa-pro-title {
+            flex-shrink: 0;
+            margin: 10px 0 6px;
+            font-size: clamp(0.82rem, 3.2vw, 0.98rem);
+            font-weight: 600;
+            line-height: 1.4;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            color: #f8fafc;
+        }
+        .wa-pro-foot {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.72);
+        }
+        .wa-pro-caption-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--navy);
+        }
+        .wa-pro-caption-ta {
+            width: 100%;
+            min-height: 0;
+            max-height: 5.5rem;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-family: inherit;
+            line-height: 1.45;
+            resize: vertical;
+            background: #f8fafc;
+        }
     </style>
 </head>
 <body>
     <div class="wrap">
         <header>
             <h1>Gerenciar anúncios</h1>
-            <p>Crie, edite, ative/desative ou exclua itens. O WhatsApp dos interessados é sempre o seu número cadastrado. · <a href="index.html">Ver página pública</a> · <a href="indicar.html">Página para quem indica</a> (gerar links com <code>referer</code>)</p>
+            <p>Crie, edite, ative/desative ou exclua itens. O WhatsApp dos interessados é sempre o seu número cadastrado. · <a href="dashboard.html">Painel e métricas</a> · <a href="index.html">Ver página pública</a> · <a href="indicar.html">Página para quem indica</a> (gerar links com <code>referer</code>)</p>
         </header>
 
         <div id="gatePanel" class="gate">
@@ -325,26 +1286,137 @@
                 <span>Conectado como <strong id="signedEmail"></strong></span>
                 <button type="button" class="linkish" id="signOutBtn">Sair</button>
             </div>
+            <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;">
+                <button type="button" class="btn btn-ghost" id="copyAllVitrineProductsBtn" title="Copia lista na ordem da vitrine, para colar no ChatGPT ou outro assistente">Copiar todos os produtos disponíveis</button>
+                <button type="button" class="btn btn-primary" id="newAdBtn">+ Novo anúncio</button>
+            </div>
+
+            <section class="panel">
+                <h2>Todos os anúncios</h2>
+                <p id="adminListHint" class="hint" style="margin:-4px 0 12px;">Escolha abaixo a <strong>ordem</strong> da lista e use a busca para filtrar por texto ou pelo <strong>ID</strong> do anúncio.</p>
+                <div id="adminListToolbar" class="admin-list-toolbar">
+                    <label for="adminSearch" style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:6px;">Buscar</label>
+                    <input type="search" id="adminSearch" placeholder="Título, descrição, categoria ou ID do anúncio" autocomplete="off" enterkeyhint="search">
+                    <div id="adminCategoryChips" class="category-chips-admin" role="group" aria-label="Filtrar por categoria"></div>
+                    <label class="admin-sold-filter">
+                        <input type="checkbox" id="adminFilterSoldOnly">
+                        <span>Mostrar apenas <strong>vendidos</strong> ou <strong>esgotados</strong> (estoque 0)</span>
+                    </label>
+                    <div class="admin-sort-mode" role="radiogroup" aria-label="Ordem da lista">
+                        <span class="admin-sort-label">Ordem</span>
+                        <label>
+                            <input type="radio" name="adminListSort" value="created" checked>
+                            Últimos anúncios (data de criação, mais recente primeiro)
+                        </label>
+                        <label>
+                            <input type="radio" name="adminListSort" value="vitrine">
+                            Como na vitrine (destaque, depois prioridade, depois data)
+                        </label>
+                    </div>
+                </div>
+                <div id="listContainer" class="list"><p class="hint">Carregando…</p></div>
+                <div id="adminPagination" class="admin-pagination" hidden></div>
+            </section>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Área administrativa: o login usa <strong>Firebase Authentication</strong> (sessão no navegador). A vitrine e a página de indicação só <strong>leem</strong> os anúncios; só usuários autenticados autorizados nas <strong>regras do banco</strong> podem gravar. Os anúncios ficam no Firebase (Google). Dados pessoais tratados conforme a LGPD (Lei nº 13.709/2018). <a href="index.html">Vitrine pública</a> · <a href="indicar.html">Página para quem indica</a></p>
+    </footer>
+
+    <div id="adminToast" class="toast-admin" role="status" aria-live="polite">Copiado</div>
+
+    <div id="adminMessageModal" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="adminMessageModalTitle" aria-describedby="adminMessageModalBody">
+        <div class="modal-sheet" onclick="event.stopPropagation()" style="position:relative;max-width:400px;">
+            <h2 id="adminMessageModalTitle" style="margin-bottom:10px;">Aviso</h2>
+            <p id="adminMessageModalBody" class="hint" style="font-size:0.95rem;margin:0 0 4px;line-height:1.45;"></p>
+            <div class="modal-actions" style="border-top:none;margin-top:16px;padding-top:0;">
+                <button type="button" class="btn btn-primary" id="adminMessageModalOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="waPropagandaModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="waPropagandaTitle">
+        <div class="modal-sheet modal-sheet--wa-propaganda" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close-x" id="waPropagandaCloseX" aria-label="Fechar">×</button>
+            <h2 id="waPropagandaTitle">Arte para WhatsApp</h2>
+            <p class="hint wa-propaganda-hint">No <strong>celular</strong>, use <strong>Compartilhar no WhatsApp</strong> para enviar imagem + link pelo sistema (escolha o WhatsApp). No PC isso costuma não existir — aí use <strong>Salvar imagem</strong> e anexe no WhatsApp, ou só <strong>Copiar link</strong>. Não dá para publicar sozinho no Status sem app do WhatsApp Business/API.</p>
+            <div class="wa-pro-wrap">
+                <div id="waPropagandaCard" class="wa-pro-card" hidden></div>
+            </div>
+            <div class="wa-propaganda-share-below">
+                <button type="button" class="btn btn-primary" id="waPropagandaShareBtn">Compartilhar no WhatsApp</button>
+            </div>
+            <label class="wa-pro-caption-label" for="waPropagandaCaption">Link do anúncio (copiar)</label>
+            <textarea id="waPropagandaCaption" class="wa-pro-caption-ta" readonly rows="2" aria-readonly="true"></textarea>
+            <div id="waPropagandaNavRow" class="wa-propaganda-nav" hidden>
+                <button type="button" class="btn btn-ghost" id="waPropagandaPrevBtn" aria-label="Anúncio anterior">← Anterior</button>
+                <span id="waPropagandaNavPos" class="wa-propaganda-nav-pos" aria-live="polite"></span>
+                <button type="button" class="btn btn-ghost" id="waPropagandaNextBtn" aria-label="Próximo anúncio">Próximo →</button>
+            </div>
+            <div class="modal-actions wa-propaganda-actions" style="border-top:none;margin-top:14px;padding-top:0;">
+                <button type="button" class="btn btn-ghost" id="waPropagandaCloseBtn">Fechar</button>
+                <button type="button" class="btn btn-ghost" id="waPropagandaExportBtn">Salvar imagem</button>
+                <button type="button" class="btn btn-ghost" id="waPropagandaCopyBtn">Copiar link</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adEditorModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="adEditorTitle">
+        <div class="modal-sheet modal-sheet--wide modal-sheet--ad-editor" onclick="event.stopPropagation()" style="position:relative;">
+            <button type="button" class="modal-close-x" id="adEditorCloseBtn" aria-label="Fechar">×</button>
             <section class="panel" id="formPanel">
-                <h2 id="formHeading">Novo anúncio</h2>
-                <form id="adForm" onsubmit="return false;">
+                <form id="adForm" class="ad-editor-form-layout" onsubmit="return false;">
+                    <div class="ad-editor-form-scroll">
+                        <h2 id="adEditorTitle" style="margin-bottom:14px;">
+                            <span id="formHeading">Novo anúncio</span>
+                        </h2>
+                    <div class="form-section-admin">
+                        <p class="form-section-title">Colar template do anúncio</p>
+                        <div class="form-group">
+                            <label for="adTemplatePaste">Texto com Título, Valor e Descrição</label>
+                            <textarea id="adTemplatePaste" rows="7" placeholder="Título: …&#10;Categoria: …&#10;Valor: …&#10;Desconto: 10&#10;Descrição: …" autocomplete="off"></textarea>
+                            <p class="hint">Cole o texto (um item por linha ou várias linhas na descrição). Use <strong>Categoria:</strong> com o nome exato da lista (ex.: Eletrônicos). Em <strong>Valor</strong> pode usar <strong>R$ 10,00</strong> ou dígitos como no preço; <strong>Desconto:</strong> com percentual opcional. Clique em <strong>Salvar</strong> para preencher os campos — não publica o anúncio.</p>
+                            <button type="button" class="btn btn-ghost" id="applyAdTemplateBtn">Salvar</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Fotos</label>
+                        <p class="hint" style="margin-bottom:10px;">Várias fotos por anúncio. Clique em <strong>Capa</strong> na miniatura que deve aparecer primeiro na vitrine.</p>
+                        <div class="image-upload" id="uploadArea">Clique ou arraste imagens aqui (várias de uma vez)</div>
+                        <input type="file" id="imageInput" accept="image/*" multiple>
+                        <div id="previewGrid" class="preview-grid"></div>
+                    </div>
                     <div class="form-group">
                         <label for="title">Título</label>
                         <input type="text" id="title" placeholder="Ex.: Mesa de escritório IKEA — seminova" required>
                     </div>
-                    <div class="form-group">
-                        <label for="price">Preço (real)</label>
-                        <input type="text" id="price" name="price" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off" required>
-                        <p class="hint">Só números: cada dígito entra nos centavos (como em maquininha). Ex.: <strong>45000</strong> vira <strong>R$ 450,00</strong>; <strong>1990</strong> vira <strong>R$ 19,90</strong>.</p>
+                    <div class="form-row-price-discount">
+                        <div class="form-group">
+                            <label for="price">Preço (real)</label>
+                            <input type="text" id="price" name="price" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off" required>
+                            <p id="priceEffectivePreview" class="price-effective-preview" hidden aria-live="polite"></p>
+                            <p class="hint">Só números: cada dígito entra nos centavos (como em maquininha). Ex.: <strong>45000</strong> vira <strong>R$ 450,00</strong>; <strong>1990</strong> vira <strong>R$ 19,90</strong>. É o <strong>preço de tabela</strong>; o desconto ao lado reduz o valor exibido na vitrine.</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="discountPercentInput">Desconto (%)</label>
+                            <input type="number" id="discountPercentInput" min="0" max="100" step="1" value="0" inputmode="numeric">
+                            <p class="hint">Opcional (0–100%). Na vitrine aparece o <strong>preço com desconto</strong>, com o de tabela riscado.</p>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="description">Descrição</label>
                         <textarea id="description" placeholder="Estado, medidas, bairro para retirada…" required></textarea>
                     </div>
                     <div class="form-group">
+                        <label for="categorySelect">Categoria</label>
+                        <select id="categorySelect" required></select>
+                        <p class="hint">Usada nos filtros da vitrine, da página de indicação e nesta lista.</p>
+                    </div>
+                    <div class="form-group">
                         <label for="stockInput">Quantidade em estoque</label>
                         <input type="number" id="stockInput" min="0" max="9999" step="1" value="1" inputmode="numeric">
-                        <p class="hint">Unidades iguais à venda. Use <strong>0</strong> para esgotar (some da vitrine) sem marcar “vendido”. Anúncios antigos sem este campo contam como <strong>1</strong> unidade.</p>
+                        <p class="hint">Unidades iguais à venda. Use <strong>0</strong> para esgotar (some da vitrine) sem marcar “vendido”. Anúncios antigos sem este campo contam como <strong>1</strong> unidade. Ao salvar com estoque <strong>0</strong> ou marcado <strong>vendido</strong>, o anúncio fica <strong>oculto</strong> na página pública. Na lista, <strong>Ativar</strong> com estoque zero grava <strong>1</strong> unidade automaticamente.</p>
                     </div>
                     <div class="check-row">
                         <input type="checkbox" id="activeCheck" checked>
@@ -365,44 +1437,169 @@
                         <label for="destaqueCheck" style="margin:0;font-weight:500;">Destaque na vitrine</label>
                     </div>
                     <p class="hint" style="margin-top:-8px;margin-bottom:18px;">Itens em destaque aparecem <strong>antes</strong> dos demais e levam um ícone especial no card.</p>
+
+                    <div class="form-section-admin">
+                        <p class="form-section-title">Datas automáticas (somente leitura)</p>
+                        <div class="form-group">
+                            <label>Criado em</label>
+                            <input type="text" id="adminMetaCreated" readonly aria-readonly="true" style="background:#f1f5f9;font-size:0.9rem;">
+                            <p class="hint">Preenchido ao publicar. Anúncios antigos sem data aparecem como <strong>30/03/2026</strong> até você salvar de novo.</p>
+                        </div>
+                        <div class="form-group">
+                            <label>Última edição (salvar formulário)</label>
+                            <input type="text" id="adminMetaUpdated" readonly aria-readonly="true" style="background:#f1f5f9;font-size:0.9rem;">
+                        </div>
+                        <div class="form-group">
+                            <label>Último registro de venda</label>
+                            <input type="text" id="adminMetaSold" readonly aria-readonly="true" style="background:#f1f5f9;font-size:0.9rem;">
+                            <p class="hint">Atualiza ao marcar <strong>vendido</strong> ou ao usar <strong>−1 estoque</strong> na lista.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-section-admin">
+                        <p class="form-section-title">Gestão de vendas</p>
+                        <p class="hint">Preencha comprador, referente, datas e preço no <strong>modal</strong>, escolhendo a ação lá dentro. Use o botão abaixo ou <strong>Venda…</strong> / <strong>−1 estoque</strong> na lista.</p>
+                        <button type="button" class="btn btn-ghost hidden" id="openSaleManagementBtn" style="margin-top:10px;">Registrar venda…</button>
+                    </div>
+
+                    <div id="saleHistorySection" class="form-section-admin hidden">
+                        <p class="form-section-title">Histórico de vendas (por unidade / ação)</p>
+                        <p class="hint">Use <strong>Registrar venda…</strong>, <strong>Venda…</strong> na lista ou o atalho <strong>−1 estoque</strong>. Em cada linha do histórico, <strong>Editar</strong> permite ajustar comprador, referente, datas e preço (útil para vendas antigas). <strong>Excluir</strong> remove só o registro (não altera estoque nem o flag vendido).</p>
+                        <ul id="saleHistoryList" class="sale-history-list"></ul>
+                    </div>
+
                     <div id="editLinkRow" class="form-group hidden">
                         <label for="editLinkUrl">Link direto na vitrine (sem indicação)</label>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                             <input type="text" id="editLinkUrl" readonly aria-readonly="true" style="flex:1;min-width:200px;font-size:0.85rem;background:#f8fafc;">
-                            <button type="button" class="btn btn-ghost" id="editLinkCopy">Copiar</button>
+                            <button type="button" class="btn btn-ghost" id="editLinkCopy">Copiar link</button>
+                            <button type="button" class="btn btn-ghost" id="editWaTextCopy">Texto WhatsApp</button>
                         </div>
-                        <p class="hint">Quem indica usa <a href="indicar.html">indicar.html</a> para incluir o nome no link.</p>
+                        <p class="hint">Quem indica usa <a href="indicar.html">indicar.html</a> para incluir o nome no link. <strong>Texto WhatsApp</strong> copia título, valor (com desconto se houver), categoria e link.</p>
                     </div>
-                    <div class="form-group">
-                        <label>Fotos</label>
-                        <p class="hint" style="margin-bottom:10px;">Várias fotos por anúncio. Clique em <strong>Capa</strong> na miniatura que deve aparecer primeiro na vitrine.</p>
-                        <div class="image-upload" id="uploadArea">Clique ou arraste imagens aqui (várias de uma vez)</div>
-                        <input type="file" id="imageInput" accept="image/*" multiple>
-                        <div id="previewGrid" class="preview-grid"></div>
                     </div>
+                    <div class="ad-editor-footer">
                     <div class="btn-row">
                         <button type="button" class="btn btn-primary" id="submitBtn">Publicar anúncio</button>
-                        <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn">Cancelar edição</button>
+                        <button type="button" class="btn btn-ghost" id="cancelEditBtn">Fechar</button>
+                    </div>
                     </div>
                 </form>
-            </section>
-
-            <section class="panel">
-                <h2>Todos os anúncios</h2>
-                <div id="listContainer" class="list"><p class="hint">Carregando…</p></div>
             </section>
         </div>
     </div>
 
-    <footer class="site-footer">
-        <p>Área administrativa: o login usa <strong>Firebase Authentication</strong> (sessão no navegador). A vitrine e a página de indicação só <strong>leem</strong> os anúncios; só usuários autenticados autorizados nas <strong>regras do banco</strong> podem gravar. Os anúncios ficam no Firebase (Google). Dados pessoais tratados conforme a LGPD (Lei nº 13.709/2018). <a href="index.html">Vitrine pública</a> · <a href="indicar.html">Página para quem indica</a></p>
-    </footer>
+    <div id="saleActionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="saleModalTitle">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <h2 id="saleModalTitle">Gestão de venda</h2>
+            <p class="modal-ad-title" id="saleModalAdTitle"></p>
+            <p class="hint" style="margin-bottom:14px;">Escolha a ação e confira os dados. Tudo será gravado no <strong>histórico</strong> e nos campos de venda do anúncio.</p>
+            <div class="form-group" id="modalSaleActionGroup">
+                <span class="modal-fieldset-label" id="modalSaleActionLegend">O que deseja fazer?</span>
+                <div class="modal-radio-row">
+                    <label>
+                        <input type="radio" name="modalSaleAction" value="stock_minus_one" id="modalSaleActionStock">
+                        <span>Baixar <strong>1 unidade</strong> do estoque (−1)</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="modalSaleAction" value="marked_sold" id="modalSaleActionSold">
+                        <span><strong>Marcar anúncio</strong> como vendido</span>
+                    </label>
+                </div>
+                <p class="hint" id="modalSaleActionHint" style="margin-top:8px;"></p>
+            </div>
+            <div class="form-group">
+                <label for="modalSaleRecordPrice">Preço vendido</label>
+                <input type="text" id="modalSaleRecordPrice" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off">
+                <p class="hint">Padrão: preço do anúncio (ou o valor do campo <strong>Preço</strong> se estiver editando). Ajuste se necessário.</p>
+            </div>
+            <div class="form-group">
+                <label for="modalSaleReferer">Referente (quem indicou)</label>
+                <input type="text" id="modalSaleReferer" placeholder="Nome ou identificação" maxlength="200" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="modalBuyerName">Nome de quem comprou</label>
+                <input type="text" id="modalBuyerName" placeholder="Comprador" maxlength="200" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="modalSaleDate">Data da venda</label>
+                <input type="date" id="modalSaleDate">
+                <p class="hint">Dia em que a venda ocorreu (pode retroativa). Padrão: <strong>hoje</strong>.</p>
+            </div>
+            <div class="form-group">
+                <label for="modalPaymentDue">Pagamento previsto</label>
+                <input type="date" id="modalPaymentDue">
+            </div>
+            <div class="form-group">
+                <label for="modalPaymentPaid">Pagamento realizado</label>
+                <input type="date" id="modalPaymentPaid">
+                <p class="hint">Data em que o pagamento foi concluído. Padrão: <strong>hoje</strong> (ajuste se for outro dia).</p>
+            </div>
+            <div class="form-group">
+                <label for="modalPickupDue">Retirada prevista</label>
+                <input type="date" id="modalPickupDue">
+            </div>
+            <div class="form-group">
+                <label for="modalDeliveryDone">Entrega realizada</label>
+                <input type="date" id="modalDeliveryDone">
+                <p class="hint">Data em que o comprador retirou ou recebeu o item. Padrão: <strong>hoje</strong>.</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="saleModalCancel">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="saleModalConfirm">Confirmar venda</button>
+            </div>
+        </div>
+    </div>
 
-    <div id="adminToast" class="toast-admin" role="status" aria-live="polite">Copiado</div>
+    <div id="saleHistoryEditModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="saleHistEditTitle">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <h2 id="saleHistEditTitle">Editar registro do histórico</h2>
+            <p class="modal-ad-title" id="saleHistEditSummary"></p>
+            <p class="hint" style="margin-bottom:12px;">Tipo de evento e estoque não são alterados aqui — só os dados da venda (comprador, referente, datas, preço).</p>
+            <div class="form-group">
+                <label for="saleHistEditPrice">Preço vendido</label>
+                <input type="text" id="saleHistEditPrice" placeholder="R$ 0,00" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditReferer">Referente (quem indicou)</label>
+                <input type="text" id="saleHistEditReferer" placeholder="Nome ou identificação" maxlength="200" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditBuyer">Nome de quem comprou</label>
+                <input type="text" id="saleHistEditBuyer" placeholder="Comprador" maxlength="200" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditSaleDate">Data da venda</label>
+                <input type="date" id="saleHistEditSaleDate">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditPaymentDue">Pagamento previsto</label>
+                <input type="date" id="saleHistEditPaymentDue">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditPaymentPaid">Pagamento realizado</label>
+                <input type="date" id="saleHistEditPaymentPaid">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditPickupDue">Retirada prevista</label>
+                <input type="date" id="saleHistEditPickupDue">
+            </div>
+            <div class="form-group">
+                <label for="saleHistEditDeliveryDone">Entrega realizada</label>
+                <input type="date" id="saleHistEditDeliveryDone">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="saleHistEditCancel">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="saleHistEditSave">Salvar alterações</button>
+            </div>
+        </div>
+    </div>
 
+    <script src="desapego-common.js?v=11"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
         /**
          * firebaseConfig igual à vitrine (identificação do app no Firebase).
@@ -422,6 +1619,148 @@
 
         const WHATSAPP_NUMBER = '5511999343464';
 
+        /** Anúncio atual no modal “Arte WhatsApp” (export PNG / nome do arquivo). */
+        let waPropagandaExportAd = null;
+        /** Navegação: só anúncios visíveis na vitrine (ativo, não vendido, estoque > 0), mais recente primeiro. */
+        let waPropagandaNavIds = [];
+        let waPropagandaNavIndex = -1;
+
+        function waPropagandaExportFilename() {
+            const id = waPropagandaExportAd && waPropagandaExportAd.firebaseId;
+            if (!id) return 'desapego-cartao.png';
+            return 'desapego-' + String(id).replace(/[^\w\-]/g, '') + '.png';
+        }
+
+        function canvasToBlobPng(canvas, quality) {
+            return new Promise(function(resolve, reject) {
+                canvas.toBlob(function(blob) {
+                    if (blob) resolve(blob);
+                    else reject(new Error('Não foi possível gerar o arquivo.'));
+                }, 'image/png', quality);
+            });
+        }
+
+        const WA_HTML2CANVAS_OPTS = {
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: null,
+            logging: false,
+            imageTimeout: 20000
+        };
+
+        /** Gera o PNG do cartão (html2canvas). Usado em Salvar e em Compartilhar. */
+        async function waPropagandaCardToPngBlob() {
+            if (typeof html2canvas !== 'function') {
+                throw new Error('Biblioteca de exportação não carregou. Recarregue a página.');
+            }
+            const card = document.getElementById('waPropagandaCard');
+            if (!card || card.hidden || card.offsetWidth < 8) {
+                throw new Error('Abra o cartão (Arte WhatsApp) antes.');
+            }
+            const canvas = await html2canvas(card, WA_HTML2CANVAS_OPTS);
+            return canvasToBlobPng(canvas, 0.92);
+        }
+
+        function showAdminToastMessage(msg, restoreText, ms) {
+            const toast = document.getElementById('adminToast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('is-on');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(function() {
+                toast.classList.remove('is-on');
+                if (restoreText != null) toast.textContent = restoreText;
+            }, ms || 3200);
+        }
+
+        async function exportWaPropagandaCardPng() {
+            const btn = document.getElementById('waPropagandaExportBtn');
+            const prev = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Gerando…';
+            }
+            try {
+                const blob = await waPropagandaCardToPngBlob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = waPropagandaExportFilename();
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error(e);
+                alert('Não foi possível salvar a imagem. Se a foto sair em branco, o host da imagem pode estar bloqueando exportação (CORS). Detalhes: ' + (e.message || e));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = prev;
+                }
+            }
+        }
+
+        /**
+         * Compartilha imagem + legenda via Web Share API (comum no celular → WhatsApp).
+         * No desktop costuma não existir: baixa o PNG e abre wa.me com o texto da legenda.
+         */
+        async function shareWaPropagandaToWhatsApp() {
+            const btn = document.getElementById('waPropagandaShareBtn');
+            const prev = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Preparando…';
+            }
+            try {
+                const blob = await waPropagandaCardToPngBlob();
+                const caption = (document.getElementById('waPropagandaCaption') && document.getElementById('waPropagandaCaption').value) || '';
+                const filename = waPropagandaExportFilename();
+                const file = new File([blob], filename, { type: 'image/png' });
+
+                const sharePayload = { files: [file], text: caption };
+                if (navigator.share && navigator.canShare && navigator.canShare(sharePayload)) {
+                    try {
+                        await navigator.share(sharePayload);
+                        showAdminToastMessage('Escolha o WhatsApp na lista para enviar imagem e link.', 'Copiado', 3500);
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                        throw err;
+                    }
+                    return;
+                }
+
+                const urlDl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = urlDl;
+                a.download = filename;
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(urlDl);
+
+                const waChat = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(caption);
+                try {
+                    window.open(waChat, '_blank', 'noopener,noreferrer');
+                } catch (e2) {
+                    window.location.href = waChat;
+                }
+                showAdminToastMessage('Imagem baixada; WhatsApp aberto com o link. Anexe o PNG na conversa ou no Status.', 'Copiado', 4500);
+            } catch (e) {
+                console.error(e);
+                if (e && e.name === 'AbortError') return;
+                alert('Não foi possível compartilhar. ' + (e.message || e));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = prev;
+                }
+            }
+        }
+
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const database = firebase.database();
@@ -432,6 +1771,476 @@
         let currentImages = [];
         let coverIndex = 0;
         let editingId = null;
+        const DZ = window.DezapegoList;
+        let adminSearchQ = '';
+        let adminCategory = (DZ && DZ.resolveCategoryFilterValue && DZ.readCategoryQueryFromLocation)
+            ? DZ.resolveCategoryFilterValue(DZ.readCategoryQueryFromLocation())
+            : '';
+        let adminPage = 1;
+        /** Após alterar prioridade, manter o anúncio visível (página + scroll). */
+        let pendingAdminScrollAdId = null;
+
+        const ADMIN_LIST_SORT_KEY = 'desapego_admin_list_sort';
+        const ADMIN_SOLD_ONLY_KEY = 'desapego_admin_sold_only';
+        let adminListSortMode = (function () {
+            try {
+                const v = sessionStorage.getItem(ADMIN_LIST_SORT_KEY);
+                if (v === 'vitrine' || v === 'created') return v;
+            } catch (e) { /* ignore */ }
+            return 'created';
+        })();
+        let adminSoldOnly = (function () {
+            try {
+                return sessionStorage.getItem(ADMIN_SOLD_ONLY_KEY) === '1';
+            } catch (e) { /* ignore */ }
+            return false;
+        })();
+
+        window.addEventListener('popstate', () => {
+            if (!DZ || !DZ.resolveCategoryFilterValue || !DZ.readCategoryQueryFromLocation) return;
+            adminCategory = DZ.resolveCategoryFilterValue(DZ.readCategoryQueryFromLocation());
+            adminPage = 1;
+            renderList();
+        });
+
+        /** Anúncios sem createdAt/timestamp: exibição e primeiro save usam esta data legada. */
+        const DEFAULT_LEGACY_CREATED_AT = new Date(2026, 2, 30, 12, 0, 0).getTime();
+
+        function formatDateTimePt(ms) {
+            if (ms == null || ms === '') return '—';
+            const n = Number(ms);
+            if (!Number.isFinite(n)) return '—';
+            try {
+                return new Date(n).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+            } catch (e) {
+                return '—';
+            }
+        }
+
+        function dateInputFromStored(val) {
+            if (val == null || val === '') return '';
+            if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) return val.slice(0, 10);
+            const n = Number(val);
+            if (!Number.isFinite(n)) return '';
+            const d = new Date(n);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        /** Valor para campo de data: hoje no fuso local (YYYY-MM-DD). */
+        function todayDateInputValue() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        /** Exibe YYYY-MM-DD em pt-BR curto. */
+        function formatSaleDateCalendarPt(yyyyMmDd) {
+            if (yyyyMmDd == null || String(yyyyMmDd).trim() === '') return '';
+            const s = String(yyyyMmDd).trim();
+            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return s;
+            const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+            if (Number.isNaN(d.getTime())) return s;
+            return d.toLocaleDateString('pt-BR', { dateStyle: 'short' });
+        }
+
+        /** Data da venda no modal: campo ou hoje. */
+        function modalSaleDateValue() {
+            const el = document.getElementById('modalSaleDate');
+            const v = el ? (el.value || '').trim() : '';
+            return v || todayDateInputValue();
+        }
+
+        function createdAtResolved(ad) {
+            if (!ad) return DEFAULT_LEGACY_CREATED_AT;
+            if (ad.createdAt != null && Number.isFinite(Number(ad.createdAt))) return Number(ad.createdAt);
+            if (ad.timestamp != null && Number.isFinite(Number(ad.timestamp))) return Number(ad.timestamp);
+            return DEFAULT_LEGACY_CREATED_AT;
+        }
+
+        function updateAdminMetaForForm(ad) {
+            const cEl = document.getElementById('adminMetaCreated');
+            const uEl = document.getElementById('adminMetaUpdated');
+            const sEl = document.getElementById('adminMetaSold');
+            if (!cEl || !uEl || !sEl) return;
+            if (!ad) {
+                cEl.value = '—';
+                uEl.value = '—';
+                sEl.value = '—';
+                return;
+            }
+            cEl.value = formatDateTimePt(createdAtResolved(ad));
+            uEl.value = formatDateTimePt(ad.updatedAt);
+            sEl.value = formatDateTimePt(ad.soldAt);
+        }
+
+        function pruneEmptySaleFields(o) {
+            const out = {};
+            Object.keys(o).forEach(k => {
+                const v = o[k];
+                if (v === undefined || v === null) return;
+                if (typeof v === 'string' && v.trim() === '') return;
+                out[k] = v;
+            });
+            return out;
+        }
+
+        /** Centavos para o histórico: modal “Preço vendido”, senão preço do formulário (se edição), senão anúncio salvo. */
+        function soldPriceCentavosForModal(ad) {
+            if (!ad) return null;
+            const saleEl = document.getElementById('modalSaleRecordPrice');
+            if (saleEl) {
+                const t = (saleEl.value || '').trim();
+                if (t !== '') {
+                    const c = parseStoredPriceToCentavos(saleEl.value);
+                    if (c != null && c > 0) return c;
+                }
+            }
+            if (editingId === ad.firebaseId) {
+                const pe = document.getElementById('price');
+                if (pe) {
+                    const c = parseStoredPriceToCentavos(pe.value);
+                    if (c != null && c > 0) return c;
+                }
+            }
+            if (DZ && DZ.effectivePriceCentavos) {
+                const ec = DZ.effectivePriceCentavos(ad);
+                if (ec != null && ec > 0) return ec;
+            }
+            const c = parseStoredPriceToCentavos(ad.price);
+            return c != null && c > 0 ? c : null;
+        }
+
+        function optionalSaleFieldsFromModal() {
+            const o = {};
+            const sr = (document.getElementById('modalSaleReferer').value || '').trim();
+            const bn = (document.getElementById('modalBuyerName').value || '').trim();
+            const pd = document.getElementById('modalPaymentDue').value || '';
+            const pp = document.getElementById('modalPaymentPaid').value || '';
+            const pk = document.getElementById('modalPickupDue').value || '';
+            const dd = document.getElementById('modalDeliveryDone').value || '';
+            if (sr) o.saleReferer = sr;
+            if (bn) o.buyerName = bn;
+            if (pd) o.paymentDueDate = pd;
+            if (pp) o.paymentPaidDate = pp;
+            if (pk) o.pickupDueDate = pk;
+            if (dd) o.deliveryDoneDate = dd;
+            o.saleDate = modalSaleDateValue();
+            return o;
+        }
+
+        function applyModalRootSaleFields(updates, pathPrefix) {
+            const sr = (document.getElementById('modalSaleReferer').value || '').trim();
+            const bn = (document.getElementById('modalBuyerName').value || '').trim();
+            const pd = document.getElementById('modalPaymentDue').value || '';
+            const pp = document.getElementById('modalPaymentPaid').value || '';
+            const pk = document.getElementById('modalPickupDue').value || '';
+            const dd = document.getElementById('modalDeliveryDone').value || '';
+            updates[pathPrefix + 'saleReferer'] = sr || null;
+            updates[pathPrefix + 'buyerName'] = bn || null;
+            updates[pathPrefix + 'paymentDueDate'] = pd || null;
+            updates[pathPrefix + 'paymentPaidDate'] = pp || null;
+            updates[pathPrefix + 'pickupDueDate'] = pk || null;
+            updates[pathPrefix + 'deliveryDoneDate'] = dd || null;
+            updates[pathPrefix + 'saleDate'] = modalSaleDateValue() || null;
+        }
+
+        let saleModalPending = null;
+        /** { hkey: string } enquanto o modal de edição do histórico está aberto */
+        let saleHistEditPending = null;
+
+        function closeSaleHistoryEditModal() {
+            const m = document.getElementById('saleHistoryEditModal');
+            if (m) m.classList.add('hidden');
+            saleHistEditPending = null;
+            syncBodyModalOpenClass();
+        }
+
+        function openSaleHistoryEditModal(hkey) {
+            if (!isSignedIn() || !editingId || !hkey) return;
+            const ad = ads.find(a => a.firebaseId === editingId);
+            const ev = ad && ad.saleHistory && ad.saleHistory[hkey];
+            if (!ev) {
+                alert('Registro não encontrado.');
+                return;
+            }
+            saleHistEditPending = { hkey };
+            const sum = document.getElementById('saleHistEditSummary');
+            if (sum) {
+                sum.textContent = ev.at != null
+                    ? formatDateTimePt(ev.at) + ' — ' + saleHistoryEventLabel(ev)
+                    : saleHistoryEventLabel(ev);
+            }
+            document.getElementById('saleHistEditReferer').value = ev.saleReferer ? String(ev.saleReferer) : '';
+            document.getElementById('saleHistEditBuyer').value = ev.buyerName ? String(ev.buyerName) : '';
+            const spc = ev.soldPriceCentavos;
+            document.getElementById('saleHistEditPrice').value =
+                spc != null && Number.isFinite(Number(spc)) && Number(spc) > 0
+                    ? formatBRLFromCentavos(Number(spc))
+                    : '';
+            document.getElementById('saleHistEditSaleDate').value = dateInputFromStored(ev.saleDate);
+            document.getElementById('saleHistEditPaymentDue').value = dateInputFromStored(ev.paymentDueDate);
+            document.getElementById('saleHistEditPaymentPaid').value = dateInputFromStored(ev.paymentPaidDate);
+            document.getElementById('saleHistEditPickupDue').value = dateInputFromStored(ev.pickupDueDate);
+            document.getElementById('saleHistEditDeliveryDone').value = dateInputFromStored(ev.deliveryDoneDate);
+            document.getElementById('saleHistoryEditModal').classList.remove('hidden');
+            syncBodyModalOpenClass();
+            const bf = document.getElementById('saleHistEditBuyer');
+            if (bf) bf.focus();
+        }
+
+        async function saveSaleHistoryEdit() {
+            if (!saleHistEditPending || !isSignedIn() || !editingId) return;
+            const hkey = saleHistEditPending.hkey;
+            const ad = ads.find(a => a.firebaseId === editingId);
+            const ev = ad && ad.saleHistory && ad.saleHistory[hkey];
+            if (!ev) {
+                closeSaleHistoryEditModal();
+                return;
+            }
+            const sr = (document.getElementById('saleHistEditReferer').value || '').trim();
+            const bn = (document.getElementById('saleHistEditBuyer').value || '').trim();
+            const priceEl = document.getElementById('saleHistEditPrice');
+            const pt = priceEl ? (priceEl.value || '').trim() : '';
+            let soldC = null;
+            if (pt !== '') {
+                const c = parseStoredPriceToCentavos(priceEl.value);
+                if (c == null || c <= 0) {
+                    alert('Informe um preço válido em reais ou deixe em branco.');
+                    return;
+                }
+                soldC = c;
+            }
+            const sd = (document.getElementById('saleHistEditSaleDate').value || '').trim();
+            const pd = (document.getElementById('saleHistEditPaymentDue').value || '').trim();
+            const pp = (document.getElementById('saleHistEditPaymentPaid').value || '').trim();
+            const pk = (document.getElementById('saleHistEditPickupDue').value || '').trim();
+            const dd = (document.getElementById('saleHistEditDeliveryDone').value || '').trim();
+            const aid = editingId;
+            const pathPrefix = 'ads/' + aid + '/saleHistory/' + hkey + '/';
+            const u = {};
+            u[pathPrefix + 'saleReferer'] = sr || null;
+            u[pathPrefix + 'buyerName'] = bn || null;
+            u[pathPrefix + 'soldPriceCentavos'] = soldC;
+            u[pathPrefix + 'saleDate'] = sd || null;
+            u[pathPrefix + 'paymentDueDate'] = pd || null;
+            u[pathPrefix + 'paymentPaidDate'] = pp || null;
+            u[pathPrefix + 'pickupDueDate'] = pk || null;
+            u[pathPrefix + 'deliveryDoneDate'] = dd || null;
+            u['ads/' + aid + '/updatedAt'] = Date.now();
+            const btn = document.getElementById('saleHistEditSave');
+            if (btn) btn.disabled = true;
+            try {
+                await database.ref().update(u);
+                closeSaleHistoryEditModal();
+            } catch (err) {
+                alert('Erro ao salvar: ' + (err.message || err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function closeSaleModal() {
+            const m = document.getElementById('saleActionModal');
+            if (m) m.classList.add('hidden');
+            saleModalPending = null;
+            syncBodyModalOpenClass();
+        }
+
+        function getSelectedModalSaleAction() {
+            const el = document.querySelector('input[name="modalSaleAction"]:checked');
+            if (!el || el.disabled) return null;
+            return el.value;
+        }
+
+        function updateSaleModalActionUi() {
+            if (!saleModalPending) return;
+            const ad = ads.find(a => a.firebaseId === saleModalPending.adId);
+            if (!ad) return;
+            const action = getSelectedModalSaleAction();
+            const titleEl = document.getElementById('saleModalTitle');
+            const hintEl = document.getElementById('modalSaleActionHint');
+            const confirmBtn = document.getElementById('saleModalConfirm');
+            if (action === 'marked_sold') {
+                if (titleEl) titleEl.textContent = 'Marcar como vendido';
+                if (confirmBtn) confirmBtn.textContent = 'Confirmar e marcar vendido';
+                if (hintEl) {
+                    hintEl.textContent = 'O anúncio deixa de aparecer na vitrine como disponível; o link direto mostra aviso de vendido.';
+                }
+            } else if (action === 'stock_minus_one') {
+                if (titleEl) titleEl.textContent = 'Baixar 1 unidade';
+                if (confirmBtn) confirmBtn.textContent = 'Confirmar −1 unidade';
+                if (hintEl) {
+                    const n = stockNum(ad);
+                    if (n > 1) {
+                        hintEl.textContent = 'Estoque: ' + n + ' → ' + (n - 1) + ' após confirmar.';
+                    } else if (n === 1) {
+                        hintEl.textContent = 'Última unidade: estoque vai a 0 (some da vitrine se o anúncio continuar ativo).';
+                    } else {
+                        hintEl.textContent = '';
+                    }
+                }
+            } else {
+                if (titleEl) titleEl.textContent = 'Gestão de venda';
+                if (confirmBtn) confirmBtn.textContent = 'Confirmar';
+                if (hintEl) hintEl.textContent = 'Selecione uma das opções acima.';
+            }
+        }
+
+        /** presetAction: null = usuário escolhe no modal; 'stock_minus_one' | 'marked_sold' = atalho. */
+        function openSaleModal(adId, presetAction) {
+            const ad = ads.find(a => a.firebaseId === adId);
+            if (!ad) return;
+            const stockRadio = document.getElementById('modalSaleActionStock');
+            const soldRadio = document.getElementById('modalSaleActionSold');
+            const stockOk = stockNum(ad) > 0;
+            const soldOk = !isSold(ad);
+            stockRadio.disabled = !stockOk;
+            soldRadio.disabled = !soldOk;
+            if (!stockOk && !soldOk) {
+                alert('Não há ação disponível (sem estoque e anúncio já marcado como vendido).');
+                return;
+            }
+            saleModalPending = { adId };
+
+            const adTitleEl = document.getElementById('saleModalAdTitle');
+            if (adTitleEl) adTitleEl.textContent = ad.title || '(sem título)';
+
+            document.getElementById('modalSaleReferer').value = ad.saleReferer ? String(ad.saleReferer) : '';
+            document.getElementById('modalBuyerName').value = ad.buyerName ? String(ad.buyerName) : '';
+            document.getElementById('modalPaymentDue').value = dateInputFromStored(ad.paymentDueDate);
+            const ppStored = dateInputFromStored(ad.paymentPaidDate);
+            document.getElementById('modalPaymentPaid').value = ppStored || todayDateInputValue();
+            const ddStored = dateInputFromStored(ad.deliveryDoneDate);
+            document.getElementById('modalDeliveryDone').value = ddStored || todayDateInputValue();
+            document.getElementById('modalPickupDue').value = dateInputFromStored(ad.pickupDueDate);
+            const sdPref = dateInputFromStored(ad.saleDate);
+            document.getElementById('modalSaleDate').value = sdPref || todayDateInputValue();
+
+            let priceDisp = '';
+            if (editingId === adId) {
+                const pv = (document.getElementById('price').value || '').trim();
+                const baseC = parseStoredPriceToCentavos(pv);
+                const diEl = document.getElementById('discountPercentInput');
+                let dDisc = 0;
+                if (diEl) {
+                    dDisc = parseInt(diEl.value, 10);
+                    if (!Number.isFinite(dDisc)) dDisc = 0;
+                    dDisc = Math.max(0, Math.min(100, dDisc));
+                }
+                const effC = baseC != null && dDisc > 0 ? Math.round(baseC * (100 - dDisc) / 100) : baseC;
+                if (effC != null && effC > 0) priceDisp = formatBRLFromCentavos(effC);
+            }
+            if (!priceDisp && DZ && DZ.effectivePriceCentavos(ad)) {
+                const ec = DZ.effectivePriceCentavos(ad);
+                if (ec != null && ec > 0) priceDisp = DZ.formatBRLFromCentavos(ec);
+            }
+            if (!priceDisp) {
+                const c2 = parseStoredPriceToCentavos(ad.price);
+                if (c2 != null && c2 > 0) priceDisp = formatBRLFromCentavos(c2);
+            }
+            document.getElementById('modalSaleRecordPrice').value = priceDisp;
+
+            let pick = presetAction;
+            if (pick === 'stock_minus_one' && !stockOk) pick = soldOk ? 'marked_sold' : null;
+            if (pick === 'marked_sold' && !soldOk) pick = stockOk ? 'stock_minus_one' : null;
+            if (pick == null) pick = stockOk ? 'stock_minus_one' : 'marked_sold';
+            if (pick === 'stock_minus_one' && stockRadio.disabled) pick = 'marked_sold';
+            if (pick === 'marked_sold' && soldRadio.disabled) pick = 'stock_minus_one';
+            const preferEl = document.querySelector('input[name="modalSaleAction"][value="' + pick + '"]');
+            if (preferEl && !preferEl.disabled) preferEl.checked = true;
+            else if (!stockRadio.disabled) stockRadio.checked = true;
+            else soldRadio.checked = true;
+
+            updateSaleModalActionUi();
+
+            const modal = document.getElementById('saleActionModal');
+            modal.classList.remove('hidden');
+            syncBodyModalOpenClass();
+            document.getElementById('modalBuyerName').focus();
+        }
+
+        window._openSaleManagement = function(id) {
+            if (!isSignedIn()) return;
+            openSaleModal(id, null);
+        };
+
+        function saleHistoryCount(ad) {
+            if (!ad || !ad.saleHistory || typeof ad.saleHistory !== 'object') return 0;
+            return Object.keys(ad.saleHistory).length;
+        }
+
+        function saleHistoryEventLabel(evOrType) {
+            const ev = typeof evOrType === 'object' && evOrType != null ? evOrType : { type: evOrType };
+            const type = ev.type;
+            if (type === 'stock_minus_one') {
+                if (ev.stockAfter != null && Number(ev.stockAfter) === 0) {
+                    return '−1 unidade · última (marcado como vendido)';
+                }
+                return '−1 unidade';
+            }
+            if (type === 'marked_sold') return 'Marcado como vendido';
+            if (type === 'unmarked_sold') return 'Desmarcado “vendido”';
+            return type ? String(type) : 'Evento';
+        }
+
+        function refreshSaleHistoryPanel(ad) {
+            const sec = document.getElementById('saleHistorySection');
+            const ul = document.getElementById('saleHistoryList');
+            if (!sec || !ul) return;
+            if (!editingId) {
+                sec.classList.add('hidden');
+                ul.innerHTML = '';
+                return;
+            }
+            sec.classList.remove('hidden');
+            const h = ad && ad.saleHistory;
+            const arr = h && typeof h === 'object'
+                ? Object.keys(h).map(k => ({ ...h[k], _key: k }))
+                    .filter(x => x.at != null && Number.isFinite(Number(x.at)))
+                    .sort((a, b) => Number(b.at) - Number(a.at))
+                : [];
+            if (arr.length === 0) {
+                ul.innerHTML = '<li class="hint" style="list-style:none;">Nenhum registro ainda. Use <strong>Venda…</strong> ou <strong>−1 estoque</strong> na lista — o modal de venda grava comprador, referente e datas.</li>';
+                return;
+            }
+            ul.innerHTML = arr.map(ev => {
+                const head = escapeHtml(formatDateTimePt(ev.at)) + ' — ' + escapeHtml(saleHistoryEventLabel(ev));
+                const parts = [];
+                if (ev.type === 'stock_minus_one' && ev.stockBefore != null && ev.stockAfter != null) {
+                    parts.push('Estoque: ' + escapeHtml(String(ev.stockBefore)) + ' → ' + escapeHtml(String(ev.stockAfter)));
+                    if (Number(ev.stockAfter) === 0) {
+                        parts.push('Anúncio marcado como vendido automaticamente');
+                    }
+                }
+                if (ev.type === 'marked_sold' && ev.stockAtToggle != null) {
+                    parts.push('Estoque no momento: ' + escapeHtml(String(ev.stockAtToggle)));
+                }
+                if (ev.buyerName) parts.push('Comprador: ' + escapeHtml(ev.buyerName));
+                if (ev.saleReferer) parts.push('Referente: ' + escapeHtml(ev.saleReferer));
+                if (ev.saleDate) {
+                    parts.push('Data da venda: ' + escapeHtml(formatSaleDateCalendarPt(ev.saleDate)));
+                }
+                if (ev.paymentDueDate) parts.push('Pag. prev.: ' + escapeHtml(String(ev.paymentDueDate).slice(0, 10)));
+                if (ev.paymentPaidDate) parts.push('Pag. realizado: ' + escapeHtml(String(ev.paymentPaidDate).slice(0, 10)));
+                if (ev.pickupDueDate) parts.push('Retirada prev.: ' + escapeHtml(String(ev.pickupDueDate).slice(0, 10)));
+                if (ev.deliveryDoneDate) parts.push('Entrega realizada: ' + escapeHtml(String(ev.deliveryDoneDate).slice(0, 10)));
+                const spc = ev.soldPriceCentavos;
+                if (spc != null && Number.isFinite(Number(spc)) && Number(spc) > 0) {
+                    parts.push('Preço vendido: ' + escapeHtml(formatBRLFromCentavos(Number(spc))));
+                }
+                const sub = parts.length ? '<div class="sale-history-sub">' + parts.join(' · ') + '</div>' : '';
+                const hkeyEnc = encodeURIComponent(ev._key);
+                return '<li class="sale-history-item">' +
+                    '<div class="sale-history-item-body">' +
+                    '<div class="sale-history-line">' + head + '</div>' + sub +
+                    '</div>' +
+                    '<div class="sale-history-actions">' +
+                    '<button type="button" class="btn-sale-hist-edit" data-sale-hist-edit data-hkey="' + hkeyEnc + '" title="Editar comprador, referente, datas e preço deste registro">Editar</button>' +
+                    '<button type="button" class="btn-sale-hist-del" data-sale-hist-del data-hkey="' + hkeyEnc + '" title="Excluir este registro do histórico (irreversível)">Excluir</button>' +
+                    '</div>' +
+                    '</li>';
+            }).join('');
+        }
 
         function orderedGallery(imgs, cIdx) {
             if (!Array.isArray(imgs) || imgs.length === 0) return [];
@@ -467,8 +2276,64 @@
             return null;
         }
 
-        function bindPriceMask() {
-            const el = document.getElementById('price');
+        /** Localiza rótulo no texto (início de linha); devolve índices ou null. */
+        function findTemplateLabel(text, patternSrc) {
+            const re = new RegExp(patternSrc, 'im');
+            const m = text.match(re);
+            if (!m) return null;
+            return { labelStart: m.index, contentStart: m.index + m[0].length };
+        }
+
+        /** Extrai blocos Título / Valor|Preço / Descrição a partir de texto colado. */
+        function parseAdTemplatePaste(raw) {
+            if (raw == null || String(raw).trim() === '') {
+                return { title: '', priceRaw: '', description: '', discountRaw: '', categoryRaw: '' };
+            }
+            const text = String(raw).replace(/\r\n/g, '\n');
+            const titleL = findTemplateLabel(text, '^\\s*T[ií]tulo\\s*:');
+            const catL = findTemplateLabel(text, '^\\s*Categoria\\s*:');
+            const valorL = findTemplateLabel(text, '^\\s*Valor\\s*:');
+            const precoL = findTemplateLabel(text, '^\\s*Pre[cç]o\\s*:');
+            let priceL = null;
+            if (valorL && precoL) priceL = valorL.labelStart <= precoL.labelStart ? valorL : precoL;
+            else priceL = valorL || precoL;
+            const descL = findTemplateLabel(text, '^\\s*(?:Descri[cç][aã]o|Descricao)\\s*:');
+            const discL = findTemplateLabel(text, '^\\s*Desconto\\s*:');
+            const markers = [];
+            if (titleL) markers.push({ field: 'title', ...titleL });
+            if (catL) markers.push({ field: 'category', ...catL });
+            if (priceL) markers.push({ field: 'price', labelStart: priceL.labelStart, contentStart: priceL.contentStart });
+            if (discL) markers.push({ field: 'discount', ...discL });
+            if (descL) markers.push({ field: 'description', ...descL });
+            markers.sort((a, b) => a.labelStart - b.labelStart);
+            const out = { title: '', priceRaw: '', description: '', discountRaw: '', categoryRaw: '' };
+            if (markers.length === 0) return out;
+            for (let i = 0; i < markers.length; i++) {
+                const end = i + 1 < markers.length ? markers[i + 1].labelStart : text.length;
+                const chunk = text.slice(markers[i].contentStart, end).trim();
+                if (markers[i].field === 'title') out.title = chunk;
+                else if (markers[i].field === 'category') out.categoryRaw = chunk;
+                else if (markers[i].field === 'price') out.priceRaw = chunk;
+                else if (markers[i].field === 'discount') out.discountRaw = chunk;
+                else out.description = chunk;
+            }
+            return out;
+        }
+
+        function templateValorToPriceDisplay(valorStr) {
+            const t = (valorStr || '').trim();
+            if (!t) return '';
+            let cents = parseStoredPriceToCentavos(t);
+            if (cents != null && cents > 0) return formatBRLFromCentavos(cents);
+            const digits = t.replace(/\D/g, '');
+            if (digits) {
+                const n = parseInt(digits, 10);
+                if (!Number.isNaN(n) && n > 0) return formatBRLFromCentavos(n);
+            }
+            return '';
+        }
+
+        function bindCentavoPriceInput(el) {
             if (!el) return;
             el.addEventListener('input', () => {
                 const digits = el.value.replace(/\D/g, '');
@@ -478,6 +2343,50 @@
                 }
                 el.value = formatBRLFromCentavos(parseInt(digits, 10));
             });
+        }
+
+        function bindPriceMask() {
+            bindCentavoPriceInput(document.getElementById('price'));
+            bindCentavoPriceInput(document.getElementById('modalSaleRecordPrice'));
+        }
+
+        function updatePriceDiscountPreview() {
+            const preview = document.getElementById('priceEffectivePreview');
+            const priceEl = document.getElementById('price');
+            const discEl = document.getElementById('discountPercentInput');
+            if (!preview || !priceEl || !discEl) return;
+            let d = parseInt(String(discEl.value || '').trim(), 10);
+            if (!Number.isFinite(d) || d < 0) d = 0;
+            d = Math.min(100, d);
+            if (d <= 0) {
+                preview.hidden = true;
+                preview.textContent = '';
+                preview.classList.remove('is-warn');
+                return;
+            }
+            const pv = (priceEl.value || '').trim();
+            const baseC = parseStoredPriceToCentavos(pv);
+            if (baseC == null || baseC <= 0) {
+                preview.hidden = false;
+                preview.classList.add('is-warn');
+                preview.textContent = 'Informe o preço de tabela para ver o valor na vitrine.';
+                return;
+            }
+            preview.classList.remove('is-warn');
+            const eff = Math.max(0, Math.round((baseC * (100 - d)) / 100));
+            preview.hidden = false;
+            preview.innerHTML = 'Na vitrine: <strong>' + formatBRLFromCentavos(eff) + '</strong>' +
+                ' <span style="font-weight:500;color:var(--muted);font-size:0.88em;">(−' + d + '%)</span>';
+        }
+
+        function bindPriceDiscountPreview() {
+            const priceEl = document.getElementById('price');
+            const discEl = document.getElementById('discountPercentInput');
+            if (!priceEl || !discEl) return;
+            const run = () => updatePriceDiscountPreview();
+            priceEl.addEventListener('input', run);
+            discEl.addEventListener('input', run);
+            discEl.addEventListener('change', run);
         }
 
         const gatePanel = document.getElementById('gatePanel');
@@ -555,6 +2464,36 @@
         document.getElementById('signOutBtn').addEventListener('click', () => auth.signOut());
 
         bindPriceMask();
+        bindPriceDiscountPreview();
+
+        function initCategorySelect() {
+            const sel = document.getElementById('categorySelect');
+            if (!sel || !DZ) return;
+            /* Sempre reconstrói a partir do common.js (evita lista velha se o select já tiver opções). */
+            sel.innerHTML = '';
+            DZ.CATEGORY_OPTIONS.forEach(c => {
+                const o = document.createElement('option');
+                o.value = c;
+                o.textContent = c;
+                sel.appendChild(o);
+            });
+            sel.value = DZ.DEFAULT_CATEGORY;
+        }
+        initCategorySelect();
+
+        function ensureCategoryOptionInSelect(cat) {
+            const sel = document.getElementById('categorySelect');
+            if (!sel || !DZ) return;
+            const v = ((cat || '').trim() || DZ.DEFAULT_CATEGORY);
+            const exists = Array.from(sel.options).some(o => o.value === v);
+            if (!exists) {
+                const o = document.createElement('option');
+                o.value = v;
+                o.textContent = v + ' (legado)';
+                sel.appendChild(o);
+            }
+            sel.value = v;
+        }
 
         const uploadArea = document.getElementById('uploadArea');
         const imageInput = document.getElementById('imageInput');
@@ -645,16 +2584,494 @@
             document.getElementById('soldCheck').checked = false;
             document.getElementById('prioridadeInput').value = '0';
             document.getElementById('stockInput').value = '1';
+            document.getElementById('discountPercentInput').value = '0';
             document.getElementById('destaqueCheck').checked = false;
+            if (DZ) initCategorySelect();
+            updateAdminMetaForForm(null);
+            refreshSaleHistoryPanel(null);
+            const osm = document.getElementById('openSaleManagementBtn');
+            if (osm) osm.classList.add('hidden');
             currentImages = [];
             renderPreview();
             document.getElementById('formHeading').textContent = 'Novo anúncio';
             document.getElementById('submitBtn').textContent = 'Publicar anúncio';
-            document.getElementById('cancelEditBtn').classList.add('hidden');
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
             updateEditLinkUi();
+            updatePriceDiscountPreview();
         }
 
-        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+        function openAdEditorModal(scrollToId) {
+            const m = document.getElementById('adEditorModal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            syncBodyModalOpenClass();
+            try { m.scrollTop = 0; } catch (e) {}
+            const sheet = m.querySelector('.modal-sheet');
+            if (sheet) {
+                try { sheet.scrollTop = 0; } catch (e) {}
+            }
+            const innerScroll = m.querySelector('.ad-editor-form-scroll');
+            if (innerScroll) {
+                try { innerScroll.scrollTop = 0; } catch (e) {}
+            }
+            requestAnimationFrame(() => {
+                if (scrollToId) {
+                    const el = document.getElementById(scrollToId);
+                    if (el) {
+                        try { el.scrollIntoView({ block: 'start' }); } catch (e) {}
+                    }
+                    return;
+                }
+                const titleEl = document.getElementById('title');
+                if (titleEl) {
+                    try { titleEl.focus({ preventScroll: true }); }
+                    catch (e) { try { titleEl.focus(); } catch (e2) {} }
+                }
+            });
+        }
+
+        function syncBodyModalOpenClass() {
+            const adM = document.getElementById('adEditorModal');
+            const saleM = document.getElementById('saleActionModal');
+            const saleHistM = document.getElementById('saleHistoryEditModal');
+            const msgM = document.getElementById('adminMessageModal');
+            const waM = document.getElementById('waPropagandaModal');
+            const any = (adM && !adM.classList.contains('hidden')) ||
+                (saleM && !saleM.classList.contains('hidden')) ||
+                (saleHistM && !saleHistM.classList.contains('hidden')) ||
+                (msgM && !msgM.classList.contains('hidden')) ||
+                (waM && !waM.classList.contains('hidden'));
+            if (any) document.body.classList.add('modal-open');
+            else document.body.classList.remove('modal-open');
+        }
+
+        function openAdminMessageModal(opts) {
+            opts = opts || {};
+            const titleEl = document.getElementById('adminMessageModalTitle');
+            const bodyEl = document.getElementById('adminMessageModalBody');
+            const m = document.getElementById('adminMessageModal');
+            const v = opts.variant;
+            if (titleEl) {
+                titleEl.textContent = opts.title != null && opts.title !== '' ? opts.title : 'Aviso';
+                titleEl.classList.remove('is-error', 'is-success');
+                if (v === 'error') titleEl.classList.add('is-error');
+                else if (v === 'success') titleEl.classList.add('is-success');
+            }
+            if (bodyEl) {
+                const msg = opts.message != null ? String(opts.message) : '';
+                bodyEl.textContent = msg;
+                bodyEl.hidden = !msg.trim();
+                bodyEl.classList.remove('is-error', 'is-success');
+                if (msg.trim() && v === 'error') bodyEl.classList.add('is-error');
+                else if (msg.trim() && v === 'success') bodyEl.classList.add('is-success');
+            }
+            if (m) {
+                if (bodyEl && (opts.message || '').trim()) m.setAttribute('aria-describedby', 'adminMessageModalBody');
+                else m.removeAttribute('aria-describedby');
+                m.classList.remove('hidden');
+            }
+            syncBodyModalOpenClass();
+            const okBtn = document.getElementById('adminMessageModalOk');
+            if (okBtn) {
+                setTimeout(() => {
+                    try { okBtn.focus(); } catch (e) { /* ignore */ }
+                }, 0);
+            }
+        }
+
+        function closeAdminMessageModal() {
+            const m = document.getElementById('adminMessageModal');
+            if (m) m.classList.add('hidden');
+            syncBodyModalOpenClass();
+        }
+
+        function closeAdEditorModal() {
+            const m = document.getElementById('adEditorModal');
+            if (!m) return;
+            m.classList.add('hidden');
+            syncBodyModalOpenClass();
+        }
+
+        document.getElementById('adEditorCloseBtn').addEventListener('click', closeAdEditorModal);
+        document.getElementById('adEditorModal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'adEditorModal') closeAdEditorModal();
+        });
+
+        document.getElementById('adminMessageModalOk').addEventListener('click', closeAdminMessageModal);
+        document.getElementById('adminMessageModal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'adminMessageModal') closeAdminMessageModal();
+        });
+
+        function buildPublicVitrineUrl() {
+            try {
+                const base = (DZ && DZ.publicSiteBasePathname) ? DZ.publicSiteBasePathname() : '/';
+                const u = new URL(base, window.location.origin);
+                return u.href;
+            } catch (e) {
+                return window.location.origin + '/';
+            }
+        }
+
+        function waPropagandaIsSoldOut(ad) {
+            return !!(ad && (isSold(ad) || stockNum(ad) <= 0));
+        }
+
+        function waPropagandaPriceLine(ad) {
+            if (!ad) return 'Sob consulta';
+            if (DZ && DZ.effectivePriceCentavos && DZ.formatBRLFromCentavos) {
+                const ec = DZ.effectivePriceCentavos(ad);
+                if (ec != null && ec > 0) return DZ.formatBRLFromCentavos(ec);
+            }
+            if (ad.price != null && String(ad.price).trim() !== '') return String(ad.price).trim();
+            return 'Sob consulta';
+        }
+
+        /** Frases de destaque no topo do cartão Arte WhatsApp (uma escolhida ao acaso a cada render). */
+        const WA_PROPAGANDA_HOOK_PHRASES = [
+            'Não perca essa oportunidade!!',
+            'Corre antes que acabe!',
+            'Quem chegar primeiro leva!',
+            'Desapego total – tudo precisa ir!',
+            'Oportunidade única!',
+            'Preço de ocasião!',
+            'Achados imperdíveis!',
+            'Disponível por tempo limitado!',
+            'Já tem gente interessada!',
+            'Aproveite enquanto ainda está disponível!',
+            'Não vai durar muito!',
+            'Saindo rápido!',
+            'Últimas chances!',
+            'Chamou, negociou, levou 😉',
+            'Só estou vendendo porque estou de mudança!',
+            'Clique e confira agora!',
+            'Fale comigo no WhatsApp!',
+            'Chama que negociamos!',
+            'Interessou? Me chama!'
+        ];
+
+        function randomWaPropagandaHookPhrase() {
+            const a = WA_PROPAGANDA_HOOK_PHRASES;
+            return a[Math.floor(Math.random() * a.length)];
+        }
+
+        function buildWaPropagandaCaption(ad) {
+            if (!ad) return '';
+            return buildPublicAnuncioUrl(ad.firebaseId);
+        }
+
+        function renderWaPropagandaCard(ad) {
+            const root = document.getElementById('waPropagandaCard');
+            if (!root || !ad) return;
+            const soldOut = waPropagandaIsSoldOut(ad);
+            const stk = stockNum(ad);
+            root.innerHTML = '';
+            root.hidden = false;
+            root.className = 'wa-pro-card' +
+                (soldOut ? ' wa-pro-card--sold' : ' wa-pro-card--urgency wa-pro-card--hot');
+
+            const imgs = Array.isArray(ad.images) ? ad.images : [];
+            const thumb = (orderedGallery(imgs, ad.coverIndex)[0]) || '';
+            if (thumb) {
+                const bg = document.createElement('div');
+                bg.className = 'wa-pro-bgimg';
+                bg.setAttribute('aria-hidden', 'true');
+                const urlStr = String(thumb);
+                function setWaProCardBackground() {
+                    bg.style.backgroundImage = 'url(' + JSON.stringify(urlStr) + ')';
+                }
+                root.appendChild(bg);
+                if (/^https?:\/\//i.test(urlStr)) {
+                    const probe = new Image();
+                    probe.crossOrigin = 'anonymous';
+                    probe.onload = setWaProCardBackground;
+                    probe.onerror = setWaProCardBackground;
+                    probe.src = urlStr;
+                } else {
+                    setWaProCardBackground();
+                }
+            }
+
+            const scrim = document.createElement('div');
+            scrim.className = 'wa-pro-scrim';
+            scrim.setAttribute('aria-hidden', 'true');
+            root.appendChild(scrim);
+
+            const inner = document.createElement('div');
+            inner.className = 'wa-pro-inner';
+
+            const top = document.createElement('div');
+            top.className = 'wa-pro-top';
+            if (soldOut) {
+                const letterWrap = document.createElement('div');
+                letterWrap.className = 'wa-pro-letter-wrap';
+                letterWrap.setAttribute('aria-hidden', 'true');
+                const letter = document.createElement('div');
+                letter.className = 'wa-pro-letter';
+                letter.textContent = 'V';
+                letterWrap.appendChild(letter);
+                top.appendChild(letterWrap);
+                const sub = document.createElement('div');
+                sub.className = 'wa-pro-subhead';
+                sub.textContent = 'VENDIDO';
+                top.appendChild(sub);
+            } else {
+                const urg = document.createElement('div');
+                urg.className = 'wa-pro-urgency';
+                urg.textContent = randomWaPropagandaHookPhrase();
+                top.appendChild(urg);
+                const st = document.createElement('div');
+                st.className = 'wa-pro-stock';
+                st.textContent = stk === 1
+                    ? 'Última unidade disponível'
+                    : (stk + ' unidades disponíveis');
+                top.appendChild(st);
+                const priceHero = document.createElement('div');
+                priceHero.className = 'wa-pro-price-hero';
+                priceHero.textContent = waPropagandaPriceLine(ad);
+                top.appendChild(priceHero);
+                const disc = DZ && DZ.discountPercentNum ? DZ.discountPercentNum(ad) : 0;
+                if (disc > 0) {
+                    const shout = document.createElement('div');
+                    shout.className = 'wa-pro-discount-shout';
+                    shout.textContent = 'Baixou o PREÇO!! · ' + disc + '% off';
+                    top.appendChild(shout);
+                }
+            }
+            inner.appendChild(top);
+
+            const title = document.createElement('p');
+            title.className = 'wa-pro-title';
+            title.textContent = (ad.title || '').trim() || '(sem título)';
+            inner.appendChild(title);
+
+            const foot = document.createElement('div');
+            foot.className = 'wa-pro-foot';
+            if (soldOut) {
+                foot.textContent = 'Desapego de Tudo';
+            } else {
+                const cta = document.createElement('div');
+                cta.className = 'wa-pro-foot-cta';
+                cta.textContent = 'Clica no link abaixo';
+                const fingers = document.createElement('div');
+                fingers.className = 'wa-pro-foot-fingers';
+                fingers.setAttribute('aria-hidden', 'true');
+                fingers.textContent = '👇 👇 👇';
+                foot.appendChild(cta);
+                foot.appendChild(fingers);
+            }
+            inner.appendChild(foot);
+
+            root.appendChild(inner);
+        }
+
+        function closeWaPropagandaModal() {
+            const m = document.getElementById('waPropagandaModal');
+            if (m) m.classList.add('hidden');
+            waPropagandaExportAd = null;
+            waPropagandaNavIds = [];
+            waPropagandaNavIndex = -1;
+            syncBodyModalOpenClass();
+        }
+
+        window._openWaPropaganda = function(firebaseId) {
+            if (!firebaseId) return;
+            const ad = ads.find(a => a.firebaseId === firebaseId);
+            if (!ad) return;
+            const list = waPropagandaEligibleAdsOrdered();
+            waPropagandaNavIds = list.map(function(a) { return a.firebaseId; });
+            waPropagandaNavIndex = waPropagandaNavIds.indexOf(firebaseId);
+            waPropagandaExportAd = ad;
+            renderWaPropagandaCard(ad);
+            const ta = document.getElementById('waPropagandaCaption');
+            if (ta) ta.value = buildWaPropagandaCaption(ad);
+            syncWaPropagandaNavUi();
+            const m = document.getElementById('waPropagandaModal');
+            if (m) {
+                m.classList.remove('hidden');
+                syncBodyModalOpenClass();
+                setTimeout(() => {
+                    const b = document.getElementById('waPropagandaCopyBtn');
+                    try { if (b) b.focus(); } catch (e) { /* ignore */ }
+                }, 0);
+            }
+        };
+
+        document.getElementById('waPropagandaCloseX').addEventListener('click', closeWaPropagandaModal);
+        document.getElementById('waPropagandaCloseBtn').addEventListener('click', closeWaPropagandaModal);
+        document.getElementById('waPropagandaModal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'waPropagandaModal') closeWaPropagandaModal();
+        });
+        document.getElementById('waPropagandaCopyBtn').addEventListener('click', () => {
+            const ta = document.getElementById('waPropagandaCaption');
+            if (ta && ta.value) copyToClipboardAdmin(ta.value);
+        });
+        document.getElementById('waPropagandaExportBtn').addEventListener('click', () => {
+            exportWaPropagandaCardPng();
+        });
+        document.getElementById('waPropagandaShareBtn').addEventListener('click', () => {
+            shareWaPropagandaToWhatsApp();
+        });
+        document.getElementById('waPropagandaPrevBtn').addEventListener('click', () => {
+            navigateWaPropaganda(-1);
+        });
+        document.getElementById('waPropagandaNextBtn').addEventListener('click', () => {
+            navigateWaPropaganda(1);
+        });
+
+        document.getElementById('copyAllVitrineProductsBtn').addEventListener('click', () => {
+            if (!isSignedIn()) return;
+            const ordered = orderAvailableAdsForCopy();
+            const text = buildCopyAllAvailableProductsText();
+            const toastMsg = ordered.length === 0
+                ? 'Nada para copiar'
+                : ('Lista copiada (' + ordered.length + ' produto' + (ordered.length === 1 ? '' : 's') + ')');
+            copyToClipboardAdmin(text, toastMsg);
+        });
+
+        document.getElementById('newAdBtn').addEventListener('click', () => {
+            if (!isSignedIn()) return;
+            resetForm();
+            openAdEditorModal(null);
+        });
+
+        document.getElementById('cancelEditBtn').addEventListener('click', () => {
+            resetForm();
+            closeAdEditorModal();
+        });
+
+        document.getElementById('saleModalCancel').addEventListener('click', closeSaleModal);
+        document.getElementById('saleModalConfirm').addEventListener('click', () => { executeSaleModalConfirm(); });
+        document.getElementById('saleActionModal').addEventListener('click', (e) => {
+            if (e.target.id === 'saleActionModal') closeSaleModal();
+        });
+        document.getElementById('modalSaleActionGroup').addEventListener('change', (e) => {
+            if (e.target && e.target.name === 'modalSaleAction') updateSaleModalActionUi();
+        });
+        document.getElementById('openSaleManagementBtn').addEventListener('click', () => {
+            if (!isSignedIn() || !editingId) return;
+            openSaleModal(editingId, null);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const msgM = document.getElementById('adminMessageModal');
+            if (msgM && !msgM.classList.contains('hidden')) {
+                closeAdminMessageModal();
+                return;
+            }
+            const waM = document.getElementById('waPropagandaModal');
+            if (waM && !waM.classList.contains('hidden')) {
+                closeWaPropagandaModal();
+                return;
+            }
+            if (saleHistEditPending) {
+                closeSaleHistoryEditModal();
+                return;
+            }
+            if (saleModalPending) closeSaleModal();
+            if (!saleModalPending) {
+                const m = document.getElementById('adEditorModal');
+                if (m && !m.classList.contains('hidden')) closeAdEditorModal();
+            }
+        });
+
+        document.getElementById('saleHistoryEditModal').addEventListener('click', (e) => {
+            if (e.target.id === 'saleHistoryEditModal') closeSaleHistoryEditModal();
+        });
+        document.getElementById('saleHistEditCancel').addEventListener('click', closeSaleHistoryEditModal);
+        document.getElementById('saleHistEditSave').addEventListener('click', () => { saveSaleHistoryEdit(); });
+
+        document.getElementById('saleHistoryList').addEventListener('click', async (e) => {
+            const editBtn = e.target.closest('button[data-sale-hist-edit]');
+            if (editBtn && isSignedIn()) {
+                const aid = editingId;
+                if (!aid) return;
+                const enc = editBtn.getAttribute('data-hkey');
+                if (!enc) return;
+                let hkey;
+                try {
+                    hkey = decodeURIComponent(enc);
+                } catch (err) {
+                    return;
+                }
+                openSaleHistoryEditModal(hkey);
+                return;
+            }
+            const btn = e.target.closest('button[data-sale-hist-del]');
+            if (!btn || !isSignedIn()) return;
+            const aid = editingId;
+            if (!aid) return;
+            const enc = btn.getAttribute('data-hkey');
+            if (!enc) return;
+            let hkey;
+            try {
+                hkey = decodeURIComponent(enc);
+            } catch (err) {
+                return;
+            }
+            const ad = ads.find(a => a.firebaseId === aid);
+            const ev = ad && ad.saleHistory && ad.saleHistory[hkey];
+            const summary = ev && ev.at != null
+                ? formatDateTimePt(ev.at) + ' — ' + saleHistoryEventLabel(ev)
+                : 'Este registro';
+            if (!confirm('Excluir permanentemente este evento do histórico?\n\n' + summary + '\n\nA exclusão é definitiva no banco de dados.')) return;
+            btn.disabled = true;
+            try {
+                await database.ref('ads/' + aid + '/saleHistory/' + hkey).remove();
+            } catch (err) {
+                alert('Erro ao excluir: ' + (err.message || err));
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('applyAdTemplateBtn').addEventListener('click', () => {
+            const ta = document.getElementById('adTemplatePaste');
+            const raw = ta ? ta.value : '';
+            const parsed = parseAdTemplatePaste(raw);
+            const hasAnyLabel = /^\s*T[ií]tulo\s*:/im.test(raw) ||
+                /^\s*Categoria\s*:/im.test(raw) ||
+                /^\s*Valor\s*:/im.test(raw) ||
+                /^\s*Pre[cç]o\s*:/im.test(raw) ||
+                /^\s*Desconto\s*:/im.test(raw) ||
+                /^\s*(?:Descri[cç][aã]o|Descricao)\s*:/im.test(raw);
+            if (!hasAnyLabel) {
+                alert('Inclua pelo menos um rótulo no início de linha: Título:, Categoria:, Valor:, Desconto: ou Descrição:');
+                return;
+            }
+            const titleEl = document.getElementById('title');
+            const priceEl = document.getElementById('price');
+            const descEl = document.getElementById('description');
+            if (parsed.title) titleEl.value = parsed.title;
+            if (parsed.priceRaw) {
+                const disp = templateValorToPriceDisplay(parsed.priceRaw);
+                if (disp) priceEl.value = disp;
+            }
+            if (parsed.discountRaw) {
+                const dn = parseInt(String(parsed.discountRaw).replace(/\D/g, ''), 10);
+                if (!Number.isNaN(dn)) {
+                    document.getElementById('discountPercentInput').value = String(Math.min(100, Math.max(0, dn)));
+                }
+            }
+            if (parsed.description) descEl.value = parsed.description;
+            const catPaste = (parsed.categoryRaw || '').trim();
+            if (catPaste && DZ && DZ.resolveCategoryFromPaste) {
+                const cr = DZ.resolveCategoryFromPaste(catPaste);
+                ensureCategoryOptionInSelect(cr.value);
+                if (cr.notFound && cr.attempted) {
+                    alert('Categoria [' + cr.attempted + '] não encontrada!');
+                }
+            }
+            updatePriceDiscountPreview();
+            const toast = document.getElementById('adminToast');
+            if (toast) {
+                toast.textContent = 'Campos preenchidos a partir do template';
+                toast.classList.add('is-on');
+                clearTimeout(toast._t);
+                toast._t = setTimeout(() => {
+                    toast.classList.remove('is-on');
+                    toast.textContent = 'Copiado';
+                }, 2200);
+            }
+        });
 
         function escapeHtml(t) {
             if (t == null) return '';
@@ -665,7 +3082,8 @@
 
         function buildPublicAnuncioUrl(firebaseId) {
             try {
-                const u = new URL('/', window.location.origin);
+                const base = (DZ && DZ.publicSiteBasePathname) ? DZ.publicSiteBasePathname() : '/';
+                const u = new URL(base, window.location.origin);
                 u.searchParams.set('anuncio', firebaseId);
                 return u.toString();
             } catch (e) {
@@ -673,7 +3091,27 @@
             }
         }
 
-        async function copyToClipboardAdmin(text) {
+        /** Texto para colar no WhatsApp: título, valor (vitrine/desconto), categoria, link. */
+        function buildWhatsAppAdText(ad) {
+            if (!ad) return '';
+            const titulo = (ad.title || '(sem título)').trim();
+            let valorLinha;
+            if (DZ && DZ.formatPriceSeoLong) {
+                valorLinha = DZ.formatPriceSeoLong(ad);
+            } else if (ad.price != null && String(ad.price).trim() !== '') {
+                valorLinha = String(ad.price).trim();
+            } else {
+                valorLinha = 'Sob consulta';
+            }
+            const cat = DZ ? DZ.normalizeCategory(ad) : 'Outros';
+            const link = buildPublicAnuncioUrl(ad.firebaseId);
+            return 'Título: ' + titulo + '\n' +
+                'Valor: ' + valorLinha + '\n' +
+                'Categoria: ' + cat + '\n' +
+                'Link: ' + link;
+        }
+
+        async function copyToClipboardAdmin(text, toastMessage) {
             try {
                 await navigator.clipboard.writeText(text);
             } catch (e) {
@@ -692,9 +3130,17 @@
             }
             const toast = document.getElementById('adminToast');
             if (toast) {
+                if (toastMessage != null && String(toastMessage).trim() !== '') {
+                    toast.textContent = String(toastMessage);
+                }
                 toast.classList.add('is-on');
                 clearTimeout(toast._t);
-                toast._t = setTimeout(() => toast.classList.remove('is-on'), 2000);
+                toast._t = setTimeout(() => {
+                    toast.classList.remove('is-on');
+                    if (toastMessage != null && String(toastMessage).trim() !== '') {
+                        toast.textContent = 'Copiado';
+                    }
+                }, 2000);
             }
         }
 
@@ -714,6 +3160,13 @@
         window._copyAdLink = function(firebaseId) {
             if (!firebaseId) return;
             copyToClipboardAdmin(buildPublicAnuncioUrl(firebaseId));
+        };
+
+        window._copyWhatsAppAdText = function(firebaseId) {
+            if (!firebaseId) return;
+            const ad = ads.find(a => a.firebaseId === firebaseId);
+            if (!ad) return;
+            copyToClipboardAdmin(buildWhatsAppAdText(ad));
         };
 
         function isActive(ad) {
@@ -754,16 +3207,138 @@
             return n;
         }
 
-        function sortAdsByDestaquePrioridade(list) {
-            list.sort((a, b) => {
-                const da = isDestaque(a) ? 1 : 0;
-                const db = isDestaque(b) ? 1 : 0;
-                if (db !== da) return db - da;
-                const pa = prioridadeNum(a);
-                const pb = prioridadeNum(b);
-                if (pb !== pa) return pb - pa;
-                return (b.timestamp || 0) - (a.timestamp || 0);
+        /** Unidades vendidas registradas por “−1 estoque” no histórico (soma dos saltos de estoque). */
+        function adminUnitsSoldFromHistory(ad) {
+            const h = ad && ad.saleHistory;
+            if (!h || typeof h !== 'object') return 0;
+            let n = 0;
+            Object.keys(h).forEach(key => {
+                const ev = h[key];
+                if (!ev || ev.type !== 'stock_minus_one') return;
+                const bef = Number(ev.stockBefore);
+                const aft = Number(ev.stockAfter);
+                if (Number.isFinite(bef) && Number.isFinite(aft) && bef > aft) n += bef - aft;
             });
+            return n;
+        }
+
+        /** Tamanho do lote inferido: estoque atual + unidades já baixadas pelo histórico. */
+        function adminTotalLotPieces(ad) {
+            return stockNum(ad) + adminUnitsSoldFromHistory(ad);
+        }
+
+        /** Igual à vitrine pública: ativo, não vendido, estoque > 0. */
+        function isVisibleOnPublicVitrine(ad) {
+            return isActive(ad) && !isSold(ad) && stockNum(ad) > 0;
+        }
+
+        /** Anúncios disponíveis na mesma ordem da vitrine “Todos” (para colar em assistentes). */
+        function orderAvailableAdsForCopy() {
+            const list = ads.filter(function(ad) {
+                return isVisibleOnPublicVitrine(ad);
+            });
+            if (DZ && typeof DZ.orderAdsAsPublicVitrineTodos === 'function') {
+                return DZ.orderAdsAsPublicVitrineTodos(list);
+            }
+            sortAdsByCreatedAtDesc(list);
+            return list;
+        }
+
+        function buildCopyAllAvailableProductsText() {
+            const ordered = orderAvailableAdsForCopy();
+            if (ordered.length === 0) {
+                return 'Não há produtos disponíveis na vitrine no momento (ativos, com estoque e não vendidos).';
+            }
+            const lines = [];
+            lines.push('Lista de produtos disponíveis no site Desapego (para gerar imagem ou texto personalizado).');
+            lines.push('Ordem alinhada à vitrine pública. Total: ' + ordered.length + ' item(ns).');
+            lines.push('');
+            ordered.forEach(function(ad, i) {
+                const titulo = ((ad.title || '(sem título)')).trim();
+                let valorLinha;
+                if (DZ && DZ.formatPriceSeoLong) {
+                    valorLinha = DZ.formatPriceSeoLong(ad);
+                } else if (ad.price != null && String(ad.price).trim() !== '') {
+                    valorLinha = String(ad.price).trim();
+                } else {
+                    valorLinha = 'Sob consulta';
+                }
+                const cat = DZ ? DZ.normalizeCategory(ad) : 'Outros';
+                const stk = stockNum(ad);
+                const estoqueLinha = stk > 1 ? stk + ' unidades em estoque' : 'última unidade';
+                let desc = ad.description != null ? String(ad.description).trim().replace(/\s+/g, ' ') : '';
+                if (desc.length > 800) desc = desc.slice(0, 800) + '…';
+                const link = buildPublicAnuncioUrl(ad.firebaseId);
+                const dest = isDestaque(ad) ? ' · destaque na vitrine' : '';
+                lines.push('---');
+                lines.push((i + 1) + '. ' + titulo);
+                lines.push('   Valor: ' + valorLinha);
+                lines.push('   Categoria: ' + cat + ' · ' + estoqueLinha + dest);
+                if (desc) lines.push('   Descrição: ' + desc);
+                lines.push('   Link: ' + link);
+            });
+            return lines.join('\n');
+        }
+
+        /** Lista do admin: mais recente (criação) → mais antigo. */
+        function sortAdsByCreatedAtDesc(list) {
+            list.sort((a, b) => createdAtResolved(b) - createdAtResolved(a));
+        }
+
+        function waPropagandaEligibleAdsOrdered() {
+            const list = ads.filter(function(ad) {
+                return isVisibleOnPublicVitrine(ad);
+            });
+            sortAdsByCreatedAtDesc(list);
+            return list;
+        }
+
+        function syncWaPropagandaNavUi() {
+            const prevBtn = document.getElementById('waPropagandaPrevBtn');
+            const nextBtn = document.getElementById('waPropagandaNextBtn');
+            const posEl = document.getElementById('waPropagandaNavPos');
+            const navRow = document.getElementById('waPropagandaNavRow');
+            if (!prevBtn || !nextBtn || !navRow) return;
+            const n = waPropagandaNavIds.length;
+            const inList = waPropagandaNavIndex >= 0 && waPropagandaNavIndex < n;
+            if (n < 2 || !inList) {
+                navRow.hidden = true;
+                if (posEl) posEl.textContent = '';
+                return;
+            }
+            navRow.hidden = false;
+            prevBtn.disabled = waPropagandaNavIndex <= 0;
+            nextBtn.disabled = waPropagandaNavIndex >= n - 1;
+            if (posEl) posEl.textContent = (waPropagandaNavIndex + 1) + ' / ' + n;
+        }
+
+        function navigateWaPropaganda(delta) {
+            const n = waPropagandaNavIds.length;
+            if (n < 2 || waPropagandaNavIndex < 0) return;
+            const next = waPropagandaNavIndex + delta;
+            if (next < 0 || next >= n) return;
+            waPropagandaNavIndex = next;
+            const id = waPropagandaNavIds[waPropagandaNavIndex];
+            const nextAd = ads.find(function(a) { return a.firebaseId === id; });
+            if (!nextAd) return;
+            waPropagandaExportAd = nextAd;
+            renderWaPropagandaCard(nextAd);
+            const ta = document.getElementById('waPropagandaCaption');
+            if (ta) ta.value = buildWaPropagandaCaption(nextAd);
+            syncWaPropagandaNavUi();
+        }
+
+        /** Busca por texto (título/descrição/categoria) ou por ID do anúncio (Firebase). */
+        function adminAdMatchesSearch(ad, rawQ) {
+            const t = String(rawQ || '').trim();
+            if (!t) return true;
+            if (DZ.adMatchesQuery(ad, t)) return true;
+            const fid = String(ad.firebaseId || '');
+            const tl = t.toLowerCase();
+            const fl = fid.toLowerCase();
+            if (fl === tl) return true;
+            if (tl.length >= 4 && fl.indexOf(tl) !== -1) return true;
+            return false;
         }
 
         function loadAds() {
@@ -774,19 +3349,181 @@
                     Object.keys(data).forEach(key => {
                         ads.push({ ...data[key], firebaseId: key });
                     });
-                    sortAdsByDestaquePrioridade(ads);
                 }
                 renderList();
+                if (editingId) {
+                    const cur = ads.find(a => a.firebaseId === editingId);
+                    if (cur) {
+                        refreshSaleHistoryPanel(cur);
+                        const pi = document.getElementById('prioridadeInput');
+                        if (pi) pi.value = String(prioridadeNum(cur));
+                    }
+                }
             });
         }
 
+        function ensureAdminToolbarBound() {
+            const tb = document.getElementById('adminListToolbar');
+            if (!tb || tb._dzBound || !DZ) return;
+            tb._dzBound = true;
+            document.querySelectorAll('input[name="adminListSort"]').forEach(r => {
+                r.checked = r.value === adminListSortMode;
+                r.addEventListener('change', () => {
+                    if (!r.checked) return;
+                    adminListSortMode = r.value;
+                    try {
+                        sessionStorage.setItem(ADMIN_LIST_SORT_KEY, adminListSortMode);
+                    } catch (e) { /* ignore */ }
+                    adminPage = 1;
+                    renderList();
+                });
+            });
+            document.getElementById('adminSearch').addEventListener('input', () => {
+                adminSearchQ = document.getElementById('adminSearch').value;
+                adminPage = 1;
+                renderList();
+            });
+            document.getElementById('adminCategoryChips').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-cat-filter]');
+                if (!btn) return;
+                adminCategory = btn.getAttribute('data-cat-filter') || '';
+                adminPage = 1;
+                if (DZ && DZ.syncCategoryQueryToLocation) DZ.syncCategoryQueryToLocation(adminCategory);
+                renderList();
+            });
+            document.getElementById('adminPagination').addEventListener('click', (e) => {
+                const b = e.target.closest('button[data-page-delta]');
+                if (!b) return;
+                const d = parseInt(b.getAttribute('data-page-delta'), 10);
+                if (!Number.isFinite(d)) return;
+                adminPage += d;
+                renderList();
+            });
+            const soldCb = document.getElementById('adminFilterSoldOnly');
+            if (soldCb) {
+                soldCb.checked = adminSoldOnly;
+                soldCb.addEventListener('change', () => {
+                    adminSoldOnly = !!soldCb.checked;
+                    try {
+                        sessionStorage.setItem(ADMIN_SOLD_ONLY_KEY, adminSoldOnly ? '1' : '0');
+                    } catch (e) { /* ignore */ }
+                    adminPage = 1;
+                    renderList();
+                });
+            }
+        }
+
+        function renderAdminCategoryChips(baseList) {
+            const wrap = document.getElementById('adminCategoryChips');
+            if (!wrap || !DZ) return;
+            let cats = DZ.uniqueCategoriesFromAds(baseList);
+            if (adminCategory && cats.indexOf(adminCategory) === -1) {
+                cats = cats.concat([adminCategory]).sort((a, b) =>
+                    (DZ.compareCategoryDisplayOrder ? DZ.compareCategoryDisplayOrder(a, b) : a.localeCompare(b, 'pt-BR')));
+            }
+            const parts = [
+                '<button type="button" class="cat-chip' + (adminCategory === '' ? ' is-active' : '') + '" data-cat-filter="">Todos</button>'
+            ];
+            cats.forEach(c => {
+                const esc = escapeHtml(c);
+                const active = adminCategory === c ? ' is-active' : '';
+                parts.push('<button type="button" class="cat-chip' + active + '" data-cat-filter="' + esc + '">' + esc + '</button>');
+            });
+            wrap.innerHTML = parts.join('');
+        }
+
         function renderList() {
+            ensureAdminToolbarBound();
             const el = document.getElementById('listContainer');
+            const pagEl = document.getElementById('adminPagination');
+
+            if (!DZ) {
+                el.innerHTML = '<p class="hint">Carregue desapego-common.js.</p>';
+                return;
+            }
+
             if (ads.length === 0) {
+                if (pagEl) {
+                    pagEl.hidden = true;
+                    pagEl.setAttribute('hidden', '');
+                    pagEl.innerHTML = '';
+                }
+                const chipWrap = document.getElementById('adminCategoryChips');
+                if (chipWrap) chipWrap.innerHTML = '';
                 el.innerHTML = '<p class="hint">Nenhum anúncio ainda.</p>';
                 return;
             }
-            el.innerHTML = ads.map(ad => {
+
+            renderAdminCategoryChips(ads);
+
+            const filtered = ads.filter(ad => {
+                if (!adminAdMatchesSearch(ad, adminSearchQ)) return false;
+                if (adminCategory && DZ.normalizeCategory(ad) !== adminCategory) return false;
+                if (adminSoldOnly) {
+                    if (!(isSold(ad) || stockNum(ad) <= 0)) return false;
+                } else if (adminListSortMode === 'vitrine' && !isVisibleOnPublicVitrine(ad)) {
+                    return false;
+                }
+                return true;
+            });
+
+            let sorted = filtered.slice();
+            if (adminSoldOnly) {
+                sortAdsByCreatedAtDesc(sorted);
+            } else if (adminListSortMode === 'vitrine') {
+                sorted = (DZ && DZ.orderAdsAsPublicVitrineTodos)
+                    ? DZ.orderAdsAsPublicVitrineTodos(sorted)
+                    : sorted;
+            } else {
+                sortAdsByCreatedAtDesc(sorted);
+            }
+
+            if (pendingAdminScrollAdId) {
+                const idxScroll = sorted.findIndex(a => a.firebaseId === pendingAdminScrollAdId);
+                if (idxScroll >= 0) {
+                    adminPage = Math.floor(idxScroll / DZ.PAGE_SIZE) + 1;
+                } else {
+                    pendingAdminScrollAdId = null;
+                }
+            }
+
+            let totalPages = Math.max(1, Math.ceil(sorted.length / DZ.PAGE_SIZE));
+            adminPage = Math.min(Math.max(1, adminPage), totalPages);
+            const pageSlice = sorted.slice((adminPage - 1) * DZ.PAGE_SIZE, adminPage * DZ.PAGE_SIZE);
+
+            const hintEl = document.getElementById('adminListHint');
+            if (hintEl) {
+                if (adminSoldOnly) {
+                    hintEl.innerHTML = 'Mostrando só anúncios <strong>marcados como vendidos</strong> ou com <strong>estoque 0</strong>. Ordem por <strong>data de criação</strong> (mais recente primeiro). Combine com busca e categoria.';
+                } else if (adminListSortMode === 'vitrine') {
+                    hintEl.innerHTML = 'Ordem <strong>igual à vitrine</strong> com “Todos”: destaques primeiro (2 de cada categoria por rodada, ordem de categorias da tabela), depois os demais no mesmo critério; dentro de cada categoria, destaque → prioridade → data. Só <strong>ativos com estoque</strong> (sem vendidos nem ocultos). <strong>Prioridade</strong>: − / + em cada linha.';
+                } else {
+                    hintEl.innerHTML = 'Ordem por <strong>data de criação</strong> (mais recente primeiro). Use a busca ou categoria. <strong>Prioridade</strong>: botões − / + em cada linha.';
+                }
+            }
+
+            if (pagEl) {
+                if (totalPages > 1) {
+                    pagEl.hidden = false;
+                    pagEl.removeAttribute('hidden');
+                    pagEl.innerHTML =
+                        '<button type="button" data-page-delta="-1"' + (adminPage <= 1 ? ' disabled' : '') + '>Anterior</button>' +
+                        '<span>Página ' + adminPage + ' de ' + totalPages + ' · ' + sorted.length + ' itens</span>' +
+                        '<button type="button" data-page-delta="1"' + (adminPage >= totalPages ? ' disabled' : '') + '>Próxima</button>';
+                } else {
+                    pagEl.hidden = true;
+                    pagEl.setAttribute('hidden', '');
+                    pagEl.innerHTML = '';
+                }
+            }
+
+            if (filtered.length === 0) {
+                pendingAdminScrollAdId = null;
+                el.innerHTML = '<p class="hint">Nenhum resultado para essa busca ou categoria.</p>';
+                return;
+            }
+
+            el.innerHTML = pageSlice.map(ad => {
                 const imgs = Array.isArray(ad.images) ? ad.images : [];
                 const thumb = (orderedGallery(imgs, ad.coverIndex)[0]) || '';
                 const active = isActive(ad);
@@ -794,48 +3531,109 @@
                 const dest = isDestaque(ad);
                 const pri = prioridadeNum(ad);
                 const stk = stockNum(ad);
-                const price = ad.price != null && String(ad.price).trim() !== '' ? escapeHtml(String(ad.price).trim()) : '—';
+                const soldUnitsHist = adminUnitsSoldFromHistory(ad);
+                const totalLot = adminTotalLotPieces(ad);
+                const depleted = stk <= 0;
+                const partialSoldLine = (!depleted && totalLot > 1 && soldUnitsHist > 0)
+                    ? (soldUnitsHist + ' de ' + totalLot + ' itens vendidos')
+                    : '';
+                const bannerSub = (depleted && totalLot > 1)
+                    ? ('Todos os ' + totalLot + ' itens do lote foram vendidos')
+                    : '';
+                const price = (DZ && DZ.discountPercentNum(ad) > 0)
+                    ? escapeHtml(DZ.formatPriceShort(ad)) + ' <span class="meta-price-was">' + (ad.price != null && String(ad.price).trim() !== '' ? escapeHtml(String(ad.price).trim()) : '—') + '</span>'
+                    : (ad.price != null && String(ad.price).trim() !== '' ? escapeHtml(String(ad.price).trim()) : '—');
                 const title = escapeHtml(ad.title || '(sem título)');
+                const catNorm = escapeHtml(DZ.normalizeCategory(ad));
+                const histN = saleHistoryCount(ad);
+                const criadoTxt = escapeHtml(formatDateTimePt(createdAtResolved(ad)));
+                const fidEsc = escapeHtml(ad.firebaseId);
+                const priBlock = '<span class="pri-inline" title="Prioridade na vitrine (0–999)">' +
+                    '<button type="button" class="btn-pri" data-aid="' + fidEsc + '" data-pri-delta="-1" aria-label="Diminuir prioridade"' + (pri <= 0 ? ' disabled' : '') + '>−</button>' +
+                    ' <strong>' + pri + '</strong> ' +
+                    '<button type="button" class="btn-pri" data-aid="' + fidEsc + '" data-pri-delta="1" aria-label="Aumentar prioridade"' + (pri >= 999 ? ' disabled' : '') + '>+</button>' +
+                    '</span>';
                 return `
-                    <div class="row ${active ? '' : 'inactive'} ${sold ? 'sold' : ''}">
-                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Miniatura" loading="lazy" decoding="async">` : '<div></div>'}
+                    <div class="row ${active ? '' : 'inactive'} ${sold ? 'sold' : ''} ${depleted ? 'depleted' : ''}" data-admin-ad-id="${fidEsc}">
+                        <div class="row-main">
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Miniatura" loading="lazy" decoding="async">` : '<div class="row-thumb-placeholder" aria-hidden="true"></div>'}
                         <div class="row-info">
+                            ${depleted ? '<div class="admin-banner-vendido" role="status">Vendido' + (bannerSub ? '<span class="admin-banner-vendido-sub">' + escapeHtml(bannerSub) + '</span>' : '') + '</div>' : ''}
+                            ${partialSoldLine ? '<div class="row-sold-progress" role="status">' + escapeHtml(partialSoldLine) + '</div>' : ''}
                             <h3>${title}
+                                ${histN ? '<span class="badge badge-hist" title="Registros no histórico de vendas">Hist. ' + histN + '</span>' : ''}
+                                <span class="badge badge-cat">${catNorm}</span>
                                 <span class="badge ${active ? 'badge-on' : 'badge-off'}">${active ? 'Ativo' : 'Oculto'}</span>
-                                ${sold ? '<span class="badge badge-sold">Vendido</span>' : ''}
+                                ${sold && !depleted ? '<span class="badge badge-sold">Vendido</span>' : ''}
                                 ${dest ? '<span class="badge badge-destaque">Destaque</span>' : ''}
                             </h3>
-                            <div class="meta">${stk > 1
-                                ? 'Estoque: <span class="row-stock-many"><strong>' + stk + '</strong> disponíveis</span> · Prioridade ' + pri + ' · ' + price
-                                : 'Estoque: <span class="row-stock-last">Última Unidade</span> · Prioridade ' + pri + ' · ' + price}</div>
+                            <div class="meta">Criado em ${criadoTxt} · Categoria: ${catNorm} · ${depleted
+                                ? 'Estoque: <span class="row-stock-zero">Esgotado (0)</span> · Prioridade: ' + priBlock + ' · <span class="meta-price">' + price + '</span>'
+                                : stk > 1
+                                ? 'Estoque: <span class="row-stock-many"><strong>' + stk + '</strong> disponíveis</span> · Prioridade: ' + priBlock + ' · <span class="meta-price">' + price + '</span>'
+                                : 'Estoque: <span class="row-stock-last">Última Unidade</span> · Prioridade: ' + priBlock + ' · <span class="meta-price">' + price + '</span>'}</div>
+                            ${(() => {
+                                const bits = [];
+                                if (ad.soldAt != null && Number.isFinite(Number(ad.soldAt))) {
+                                    bits.push('Últ. venda: ' + escapeHtml(formatDateTimePt(ad.soldAt)));
+                                }
+                                if (ad.buyerName) bits.push('Comprador: ' + escapeHtml(String(ad.buyerName).trim()));
+                                if (ad.saleDate) bits.push('Data venda: ' + escapeHtml(formatSaleDateCalendarPt(ad.saleDate)));
+                                if (ad.paymentDueDate) bits.push('Pag. prev.: ' + escapeHtml(String(ad.paymentDueDate).slice(0, 10)));
+                                if (ad.paymentPaidDate) bits.push('Pag. realizado: ' + escapeHtml(String(ad.paymentPaidDate).slice(0, 10)));
+                                if (ad.deliveryDoneDate) bits.push('Entrega: ' + escapeHtml(String(ad.deliveryDoneDate).slice(0, 10)));
+                                return bits.length ? '<div class="meta meta-sale">' + bits.join(' · ') + '</div>' : '';
+                            })()}
+                            <div class="meta" style="margin-top:6px;font-size:0.72rem;">ID: <code style="font-size:0.85em;">${escapeHtml(ad.firebaseId)}</code></div>
+                        </div>
                         </div>
                         <div class="row-actions">
                             <button type="button" class="btn-copy-link" data-aid="${escapeHtml(ad.firebaseId)}">Copiar link</button>
+                            <button type="button" class="btn-wa-text" data-aid="${escapeHtml(ad.firebaseId)}" title="Copiar título, valor, categoria e link">Texto WhatsApp</button>
+                            <button type="button" class="btn-wa-propaganda" onclick="window._openWaPropaganda('${ad.firebaseId}')" title="Cartão visual e legenda para WhatsApp (sem nome do comprador)">Arte WhatsApp</button>
                             <button type="button" onclick="window._editAd('${ad.firebaseId}')">Editar</button>
-                            <button type="button" onclick="window._stockMinusOne('${ad.firebaseId}')" ${stk <= 0 ? 'disabled' : ''} title="Diminui 1 unidade após uma venda">−1 estoque</button>
-                            <button type="button" onclick="window._toggleSold('${ad.firebaseId}')">${sold ? 'Desmarcar vendido' : 'Marcar vendido'}</button>
+                            <button type="button" onclick="window._openSaleManagement('${ad.firebaseId}')" ${(stk <= 0 && sold) ? 'disabled' : ''} title="Abre o modal de venda (−1 estoque ou marcar vendido)">Venda…</button>
+                            <button type="button" onclick="window._stockMinusOne('${ad.firebaseId}')" ${stk <= 0 ? 'disabled' : ''} title="Abre o formulário de venda com −1 sugerido">−1 estoque</button>
                             <button type="button" onclick="window._toggle('${ad.firebaseId}')">${active ? 'Desativar' : 'Ativar'}</button>
                             <button type="button" class="danger" onclick="window._delete('${ad.firebaseId}')">Excluir</button>
                         </div>
                     </div>
                 `;
             }).join('');
+
+            const scrollToId = pendingAdminScrollAdId;
+            if (scrollToId) {
+                pendingAdminScrollAdId = null;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        const node = document.querySelector('[data-admin-ad-id="' + scrollToId.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]');
+                        if (node) {
+                            node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                        }
+                    });
+                });
+            }
         }
 
         window._editAd = function(id) {
             if (!isSignedIn()) return;
             const ad = ads.find(a => a.firebaseId === id);
             if (!ad) return;
+            if (DZ) initCategorySelect();
             editingId = id;
             document.getElementById('title').value = ad.title || '';
             const cents = parseStoredPriceToCentavos(ad.price);
-            document.getElementById('price').value = cents != null ? formatBRLFromCentavos(cents) : (ad.price != null ? String(ad.price) : '');
+            const priceDisp = cents != null ? formatBRLFromCentavos(cents) : (ad.price != null ? String(ad.price) : '');
+            document.getElementById('price').value = priceDisp;
+            document.getElementById('discountPercentInput').value = String(DZ ? DZ.discountPercentNum(ad) : 0);
+            updatePriceDiscountPreview();
             document.getElementById('description').value = ad.description || '';
             document.getElementById('activeCheck').checked = isActive(ad);
             document.getElementById('soldCheck').checked = isSold(ad);
             document.getElementById('prioridadeInput').value = String(prioridadeNum(ad));
             document.getElementById('stockInput').value = String(stockNum(ad));
             document.getElementById('destaqueCheck').checked = isDestaque(ad);
+            ensureCategoryOptionInSelect(ad.category);
             currentImages = Array.isArray(ad.images) ? [...ad.images] : [];
             let ci = parseInt(ad.coverIndex, 10);
             if (Number.isNaN(ci) || ci < 0 || ci >= currentImages.length) ci = 0;
@@ -845,7 +3643,11 @@
             document.getElementById('submitBtn').textContent = 'Salvar alterações';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
             updateEditLinkUi();
-            document.getElementById('formPanel').scrollIntoView({ behavior: 'smooth' });
+            updateAdminMetaForForm(ad);
+            refreshSaleHistoryPanel(ad);
+            const osmEd = document.getElementById('openSaleManagementBtn');
+            if (osmEd) osmEd.classList.remove('hidden');
+            openAdEditorModal('uploadArea');
         };
 
         window._toggle = async function(id) {
@@ -853,38 +3655,137 @@
             const ad = ads.find(a => a.firebaseId === id);
             if (!ad) return;
             const next = !isActive(ad);
+            const now = Date.now();
             try {
-                await database.ref('ads/' + id).update({ active: next });
+                if (next) {
+                    const stk = stockNum(ad);
+                    const patch = { active: true, updatedAt: now };
+                    if (stk <= 0) patch.stock = 1;
+                    await database.ref('ads/' + id).update(patch);
+                    if (stk <= 0 && editingId === id) {
+                        const si = document.getElementById('stockInput');
+                        if (si) si.value = '1';
+                    }
+                } else {
+                    await database.ref('ads/' + id).update({ active: false, updatedAt: now });
+                }
             } catch (e) {
                 alert('Erro: ' + (e.message || e));
             }
         };
 
-        window._toggleSold = async function(id) {
-            if (!isSignedIn()) return;
+        window._adjustPrioridade = async function(id, delta) {
+            if (!isSignedIn() || !id) return;
+            const d = parseInt(String(delta), 10);
+            if (!Number.isFinite(d) || d === 0) return;
             const ad = ads.find(a => a.firebaseId === id);
             if (!ad) return;
-            const next = !isSold(ad);
+            let p = prioridadeNum(ad);
+            p = Math.max(0, Math.min(999, p + d));
+            pendingAdminScrollAdId = id;
             try {
-                await database.ref('ads/' + id).update({ sold: next });
+                await database.ref('ads/' + id).update({ prioridade: p, updatedAt: Date.now() });
             } catch (e) {
+                pendingAdminScrollAdId = null;
                 alert('Erro: ' + (e.message || e));
             }
         };
 
-        window._stockMinusOne = async function(id) {
+        window._stockMinusOne = function(id) {
             if (!isSignedIn()) return;
-            const ad = ads.find(a => a.firebaseId === id);
-            if (!ad) return;
-            const n = stockNum(ad);
-            if (n <= 0) return;
-            const next = n - 1;
+            openSaleModal(id, 'stock_minus_one');
+        };
+
+        async function executeSaleModalConfirm() {
+            if (!saleModalPending || !isSignedIn()) return;
+            const { adId } = saleModalPending;
+            const action = getSelectedModalSaleAction();
+            if (!action) {
+                alert('Selecione uma ação: baixar 1 unidade ou marcar como vendido.');
+                return;
+            }
+            const ad = ads.find(a => a.firebaseId === adId);
+            if (!ad) {
+                closeSaleModal();
+                return;
+            }
+            if (action === 'stock_minus_one' && stockNum(ad) <= 0) {
+                alert('Estoque já está em zero. Escolha outra ação ou atualize a lista.');
+                return;
+            }
+            if (action === 'marked_sold' && isSold(ad)) {
+                alert('Este anúncio já está marcado como vendido.');
+                return;
+            }
+            const now = Date.now();
+            const path = 'ads/' + adId + '/';
+            const key = database.ref('ads/' + adId + '/saleHistory').push().key;
+            const updates = {};
+            const priceC = soldPriceCentavosForModal(ad);
+            const saleBits = optionalSaleFieldsFromModal();
+            applyModalRootSaleFields(updates, path);
+
+            if (action === 'stock_minus_one') {
+                const n = stockNum(ad);
+                const next = n - 1;
+                const entry = Object.assign({
+                    at: now,
+                    type: 'stock_minus_one',
+                    stockBefore: n,
+                    stockAfter: next,
+                    ...(priceC != null ? { soldPriceCentavos: priceC } : {})
+                }, saleBits);
+                updates[path + 'saleHistory/' + key] = pruneEmptySaleFields(entry);
+                updates[path + 'stock'] = next;
+                updates[path + 'updatedAt'] = now;
+                updates[path + 'soldAt'] = now;
+                if (next <= 0) {
+                    updates[path + 'active'] = false;
+                    updates[path + 'sold'] = true;
+                }
+            } else if (action === 'marked_sold') {
+                const entry = Object.assign({
+                    at: now,
+                    type: 'marked_sold',
+                    stockAtToggle: stockNum(ad),
+                    ...(priceC != null ? { soldPriceCentavos: priceC } : {})
+                }, saleBits);
+                updates[path + 'saleHistory/' + key] = pruneEmptySaleFields(entry);
+                updates[path + 'sold'] = true;
+                updates[path + 'soldAt'] = now;
+                updates[path + 'updatedAt'] = now;
+                updates[path + 'active'] = false;
+            } else {
+                alert('Ação inválida.');
+                return;
+            }
+
+            const btn = document.getElementById('saleModalConfirm');
+            btn.disabled = true;
             try {
-                await database.ref('ads/' + id).update({ stock: next, updatedAt: Date.now() });
+                await database.ref().update(updates);
+                if (editingId === adId) {
+                    if (action === 'marked_sold') {
+                        document.getElementById('soldCheck').checked = true;
+                        document.getElementById('activeCheck').checked = false;
+                    }
+                    if (action === 'stock_minus_one') {
+                        const n = stockNum(ad);
+                        const nextSt = n - 1;
+                        document.getElementById('stockInput').value = String(Math.max(0, nextSt));
+                        if (nextSt <= 0) {
+                            document.getElementById('activeCheck').checked = false;
+                            document.getElementById('soldCheck').checked = true;
+                        }
+                    }
+                }
+                closeSaleModal();
             } catch (e) {
                 alert('Erro: ' + (e.message || e));
+            } finally {
+                btn.disabled = false;
             }
-        };
+        }
 
         window._delete = async function(id) {
             if (!isSignedIn()) return;
@@ -898,16 +3799,37 @@
         };
 
         document.getElementById('listContainer').addEventListener('click', function(e) {
-            const b = e.target.closest('button.btn-copy-link[data-aid]');
-            if (!b || !isSignedIn()) return;
-            const id = b.getAttribute('data-aid');
-            if (id) window._copyAdLink(id);
+            const bPri = e.target.closest('button.btn-pri[data-pri-delta]');
+            if (bPri && isSignedIn()) {
+                const id = bPri.getAttribute('data-aid');
+                const d = parseInt(bPri.getAttribute('data-pri-delta'), 10);
+                if (id && Number.isFinite(d)) window._adjustPrioridade(id, d);
+                return;
+            }
+            const bLink = e.target.closest('button.btn-copy-link[data-aid]');
+            if (bLink && isSignedIn()) {
+                const id = bLink.getAttribute('data-aid');
+                if (id) window._copyAdLink(id);
+                return;
+            }
+            const bWa = e.target.closest('button.btn-wa-text[data-aid]');
+            if (bWa && isSignedIn()) {
+                const id = bWa.getAttribute('data-aid');
+                if (id) window._copyWhatsAppAdText(id);
+            }
         });
 
         document.getElementById('editLinkCopy').addEventListener('click', function() {
             if (!isSignedIn()) return;
             const inp = document.getElementById('editLinkUrl');
             if (inp && inp.value) copyToClipboardAdmin(inp.value);
+        });
+
+        document.getElementById('editWaTextCopy').addEventListener('click', function() {
+            if (!isSignedIn() || !editingId) return;
+            const ad = ads.find(a => a.firebaseId === editingId);
+            if (!ad) return;
+            copyToClipboardAdmin(buildWhatsAppAdText(ad));
         });
 
         document.getElementById('submitBtn').addEventListener('click', async () => {
@@ -948,10 +3870,20 @@
             let stk = parseInt(document.getElementById('stockInput').value, 10);
             if (Number.isNaN(stk)) stk = 1;
             stk = Math.max(0, Math.min(9999, stk));
+            let catVal = (document.getElementById('categorySelect').value || '').trim();
+            if (DZ && !catVal) catVal = DZ.DEFAULT_CATEGORY;
+
+            let discPct = parseInt(document.getElementById('discountPercentInput').value, 10);
+            if (Number.isNaN(discPct)) discPct = 0;
+            discPct = Math.max(0, Math.min(100, discPct));
+
+            const existing = editingId ? (ads.find(a => a.firebaseId === editingId) || {}) : {};
+
             const payload = {
                 title: titleEl.value.trim(),
                 price: formatBRLFromCentavos(priceCents),
                 description: descEl.value.trim(),
+                category: catVal,
                 images: currentImages,
                 coverIndex: ci,
                 whatsapp: WHATSAPP_NUMBER,
@@ -959,25 +3891,72 @@
                 active: document.getElementById('activeCheck').checked,
                 sold: document.getElementById('soldCheck').checked,
                 prioridade: pri,
-                destaque: document.getElementById('destaqueCheck').checked
+                destaque: document.getElementById('destaqueCheck').checked,
+                discountPercent: discPct,
+                saleReferer: (existing.saleReferer != null ? String(existing.saleReferer) : '').trim(),
+                buyerName: (existing.buyerName != null ? String(existing.buyerName) : '').trim(),
+                paymentDueDate: dateInputFromStored(existing.paymentDueDate) || (typeof existing.paymentDueDate === 'string' ? existing.paymentDueDate.slice(0, 10) : '') || '',
+                paymentPaidDate: dateInputFromStored(existing.paymentPaidDate) || (typeof existing.paymentPaidDate === 'string' ? existing.paymentPaidDate.slice(0, 10) : '') || '',
+                pickupDueDate: dateInputFromStored(existing.pickupDueDate) || (typeof existing.pickupDueDate === 'string' ? existing.pickupDueDate.slice(0, 10) : '') || '',
+                deliveryDoneDate: dateInputFromStored(existing.deliveryDoneDate) || (typeof existing.deliveryDoneDate === 'string' ? existing.deliveryDoneDate.slice(0, 10) : '') || '',
+                saleDate: dateInputFromStored(existing.saleDate) || (typeof existing.saleDate === 'string' ? existing.saleDate.slice(0, 10) : '') || ''
             };
+
+            const now = Date.now();
+            const wasEditing = !!editingId;
+
+            if (editingId) {
+                payload.createdAt = existing.createdAt != null ? existing.createdAt
+                    : (existing.timestamp != null ? existing.timestamp : DEFAULT_LEGACY_CREATED_AT);
+                payload.timestamp = existing.timestamp != null ? existing.timestamp : payload.createdAt;
+                payload.updatedAt = now;
+            } else {
+                payload.createdAt = now;
+                payload.timestamp = now;
+                payload.updatedAt = now;
+            }
+
+            const wasSold = isSold(existing);
+            const nowSold = document.getElementById('soldCheck').checked;
+            if (nowSold && !wasSold) {
+                payload.soldAt = now;
+            } else if (!nowSold) {
+                payload.soldAt = null;
+            } else {
+                payload.soldAt = existing.soldAt != null ? existing.soldAt : null;
+            }
+            if (payload.soldAt === null) {
+                delete payload.soldAt;
+            }
+
+            if (payload.stock <= 0 || payload.sold) {
+                payload.active = false;
+                document.getElementById('activeCheck').checked = false;
+            }
+
+            if (editingId && existing.saleHistory && typeof existing.saleHistory === 'object') {
+                payload.saleHistory = existing.saleHistory;
+            }
 
             try {
                 if (editingId) {
-                    const existing = ads.find(a => a.firebaseId === editingId) || {};
-                    payload.timestamp = existing.timestamp || Date.now();
-                    payload.updatedAt = Date.now();
                     await database.ref('ads/' + editingId).set(payload);
-                    alert('Anúncio atualizado.');
                 } else {
-                    payload.timestamp = Date.now();
                     await database.ref('ads').push().set(payload);
-                    alert('Anúncio publicado.');
                 }
                 resetForm();
+                closeAdEditorModal();
+                openAdminMessageModal({
+                    title: wasEditing ? 'Anúncio atualizado' : 'Anúncio publicado',
+                    variant: 'success'
+                });
             } catch (e) {
                 console.error(e);
-                alert('Erro: ' + (e.code ? e.code + ' — ' : '') + (e.message || e));
+                openAdminMessageModal({
+                    title: 'Erro ao salvar',
+                    message: (e.code ? e.code + ' — ' : '') + (e.message || e),
+                    variant: 'error'
+                });
             } finally {
                 btn.disabled = false;
                 btn.textContent = prevText;

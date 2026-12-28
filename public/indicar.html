@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerar links de indicação — Desapego SP ZN</title>
     <meta name="description" content="Monte links para a vitrine com seu nome na indicação (referer).">
+    <!-- Google Analytics 4 — measurementId do app Firebase -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5BEJ4P9SR"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-K5BEJ4P9SR');
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -88,9 +96,28 @@
             border: 1px solid var(--border);
         }
         .ad-row h3 { font-size: 0.95rem; font-weight: 700; color: var(--us-blue); margin-bottom: 4px; }
-        .ad-row .price { font-size: 0.85rem; font-weight: 600; color: var(--us-red); margin-bottom: 4px; }
+        .ad-row .price { font-size: 0.85rem; font-weight: 600; color: #15803d; margin-bottom: 4px; line-height: 1.4; }
+        .ad-row .price .dz-p-was {
+            text-decoration: line-through;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.92em;
+            margin-left: 4px;
+        }
+        .ad-row .price .dz-p-off {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
+            vertical-align: middle;
+        }
+        .ad-row .price .dz-p-sob { color: #64748b; }
         .ad-row .stock-hint { font-size: 0.78rem; font-weight: 600; margin-bottom: 10px; }
-        .ad-row .stock-hint--many { color: #15803d; }
+        .ad-row .stock-hint--many { color: var(--us-blue-soft); }
         .ad-row .stock-hint--many .stock-qty { font-weight: 700; }
         .ad-row .stock-hint--last { color: var(--us-red); letter-spacing: 0.02em; }
         .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -146,6 +173,123 @@
             font-weight: 400;
             line-height: 1.55;
         }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .list-toolbar-ind {
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .list-search-input {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .category-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .category-chips .cat-chip {
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--paper);
+            color: var(--us-blue);
+            cursor: pointer;
+            border-radius: 6px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .category-chips .cat-chip:hover { background: #e8eef5; }
+
+        .category-chips .cat-chip.is-active {
+            background: var(--us-blue);
+            color: #fff;
+            border-color: var(--us-blue);
+        }
+
+        .list-pagination-ind {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .list-pagination-ind button {
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--us-blue);
+            background: var(--paper);
+            color: var(--us-blue);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .list-pagination-ind button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .ad-row .ad-cat {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .referer-vitrine-block {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .referer-vitrine-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .referer-vitrine-hint {
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
     </style>
 </head>
 <body>
@@ -161,11 +305,25 @@
             <label for="refererInput">Texto que aparece para quem abre o link</label>
             <input type="text" id="refererInput" placeholder="Ex.: Maria, João da academia, @seuuser" maxlength="120" autocomplete="nickname">
             <p class="hint">Esse texto é salvo neste aparelho para você não precisar digitar de novo. Quem comprar verá uma faixa na vitrine e a mensagem do WhatsApp incluirá sua indicação.</p>
+            <div class="referer-vitrine-block">
+                <p class="referer-vitrine-title">Vitrine inteira</p>
+                <p class="hint referer-vitrine-hint">Link da página inicial com sua indicação — sem escolher um produto. Use para divulgar no WhatsApp ou no Status.</p>
+                <div class="btn-row">
+                    <button type="button" class="btn-primary" id="vitrineCopyLink">Copiar link da vitrine</button>
+                    <button type="button" class="btn-secondary" id="vitrineCopyStatus">Copiar texto (Status)</button>
+                </div>
+            </div>
         </section>
 
         <section class="panel">
             <h2>Anúncios ativos</h2>
+            <div id="listToolbarInd" class="list-toolbar-ind" hidden>
+                <label class="sr-only" for="indSearch">Buscar anúncios</label>
+                <input type="search" id="indSearch" class="list-search-input" placeholder="Buscar por título, descrição ou categoria…" autocomplete="off">
+                <div id="indCategoryChips" class="category-chips" role="group" aria-label="Filtrar por categoria"></div>
+            </div>
             <div id="adsBox" class="loading">Carregando…</div>
+            <nav id="indPagination" class="list-pagination-ind" hidden aria-label="Paginação"></nav>
         </section>
     </div>
 
@@ -176,6 +334,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite">Copiado</div>
 
+    <script src="desapego-common.js?v=11"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
     <script>
@@ -195,6 +354,21 @@
 
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
+        const DZ = window.DezapegoList;
+
+        let allAds = [];
+        let indSearchQuery = '';
+        let indCategory = (DZ && DZ.resolveCategoryFilterValue && DZ.readCategoryQueryFromLocation)
+            ? DZ.resolveCategoryFilterValue(DZ.readCategoryQueryFromLocation())
+            : '';
+        let indPage = 1;
+
+        window.addEventListener('popstate', function () {
+            if (!DZ || !DZ.resolveCategoryFilterValue || !DZ.readCategoryQueryFromLocation) return;
+            indCategory = DZ.resolveCategoryFilterValue(DZ.readCategoryQueryFromLocation());
+            indPage = 1;
+            renderAds();
+        });
 
         const refererInput = document.getElementById('refererInput');
         try {
@@ -213,7 +387,31 @@
             } catch (e) { /* ignore */ }
         });
 
+        function requireRefererOrFocus() {
+            const ref = refererInput.value.trim();
+            if (!ref) {
+                alert('Preencha seu nome ou texto de indicação acima para o link incluir o referer.');
+                refererInput.focus();
+                return null;
+            }
+            return ref;
+        }
+
+        document.getElementById('vitrineCopyLink').addEventListener('click', function () {
+            const ref = requireRefererOrFocus();
+            if (!ref) return;
+            copyToClipboard(buildVitrineShareUrl(ref));
+        });
+
+        document.getElementById('vitrineCopyStatus').addEventListener('click', function () {
+            const ref = requireRefererOrFocus();
+            if (!ref) return;
+            const url = buildVitrineShareUrl(ref);
+            copyToClipboard(buildVitrineStatusText(url, ref));
+        });
+
         function formatPrice(ad) {
+            if (DZ && DZ.formatPriceShort) return DZ.formatPriceShort(ad);
             if (ad.price != null && String(ad.price).trim() !== '') return String(ad.price).trim();
             return 'Sob consulta';
         }
@@ -290,7 +488,9 @@
 
         function buildShareUrl(anuncioId, refererText) {
             try {
-                const u = new URL('/', window.location.origin);
+                const dz = window.DezapegoList;
+                const base = dz && dz.publicSiteBasePathname ? dz.publicSiteBasePathname() : '/';
+                const u = new URL(base, window.location.origin);
                 u.searchParams.set('anuncio', anuncioId);
                 const r = (refererText || '').trim();
                 if (r) u.searchParams.set('referer', r);
@@ -303,12 +503,40 @@
             }
         }
 
+        /** Página inicial da vitrine com ?referer= (sem anuncio). */
+        function buildVitrineShareUrl(refererText) {
+            try {
+                const dz = window.DezapegoList;
+                const base = dz && dz.publicSiteBasePathname ? dz.publicSiteBasePathname() : '/';
+                const u = new URL(base, window.location.origin);
+                const r = (refererText || '').trim();
+                if (r) u.searchParams.set('referer', r);
+                return u.toString();
+            } catch (e) {
+                const r = (refererText || '').trim();
+                return r
+                    ? window.location.origin + '/?referer=' + encodeURIComponent(r)
+                    : window.location.origin + '/';
+            }
+        }
+
+        function buildVitrineStatusText(url, refererText) {
+            const r = (refererText || '').trim();
+            let lines = [
+                '🏠 Desapego de Tudo — São Paulo ZN',
+                'Vários itens à venda · contato pelo WhatsApp nos anúncios.'
+            ];
+            if (r) lines.push('👋 Indicação: ' + r);
+            return lines.join('\n') + '\n\n' + url;
+        }
+
         function buildStatusText(ad, url) {
             const n = stockNum(ad);
             let stockLine = '';
             if (n > 1) stockLine = '\n📦 ' + n + ' disponíveis';
             else if (n === 1) stockLine = '\n⚠️ Última Unidade';
-            return '📌 ' + (ad.title || 'Anúncio') + '\n💰 ' + formatPrice(ad) + stockLine + '\n\n' + url;
+            const precoLinha = DZ && DZ.formatPriceSeoLong ? DZ.formatPriceSeoLong(ad) : formatPrice(ad);
+            return '📌 ' + (ad.title || 'Anúncio') + '\n💰 ' + precoLinha + stockLine + '\n\n' + url;
         }
 
         async function copyToClipboard(text) {
@@ -334,22 +562,132 @@
             toast._t = setTimeout(() => toast.classList.remove('is-on'), 2000);
         }
 
-        function renderAds(ads) {
+        function ensureIndToolbarBound() {
+            const bar = document.getElementById('listToolbarInd');
+            if (!bar || bar._dzBound || !DZ) return;
+            bar._dzBound = true;
+            document.getElementById('indSearch').addEventListener('input', function () {
+                indSearchQuery = document.getElementById('indSearch').value;
+                indPage = 1;
+                renderAds();
+            });
+            document.getElementById('indCategoryChips').addEventListener('click', function (e) {
+                const btn = e.target.closest('button[data-cat-filter]');
+                if (!btn) return;
+                indCategory = btn.getAttribute('data-cat-filter') || '';
+                indPage = 1;
+                if (DZ && DZ.syncCategoryQueryToLocation) DZ.syncCategoryQueryToLocation(indCategory);
+                renderAds();
+            });
+            document.getElementById('indPagination').addEventListener('click', function (e) {
+                const b = e.target.closest('button[data-page-delta]');
+                if (!b) return;
+                const d = parseInt(b.getAttribute('data-page-delta'), 10);
+                if (!Number.isFinite(d)) return;
+                indPage += d;
+                renderAds();
+            });
+        }
+
+        function renderIndCategoryChips(visible) {
+            const wrap = document.getElementById('indCategoryChips');
+            if (!wrap || !DZ) return;
+            let cats = DZ.uniqueCategoriesFromAds(visible);
+            if (indCategory && cats.indexOf(indCategory) === -1) {
+                cats = cats.concat([indCategory]).sort(function (a, b) {
+                    return DZ.compareCategoryDisplayOrder
+                        ? DZ.compareCategoryDisplayOrder(a, b)
+                        : a.localeCompare(b, 'pt-BR');
+                });
+            }
+            const parts = [
+                '<button type="button" class="cat-chip' + (indCategory === '' ? ' is-active' : '') + '" data-cat-filter="">Todos</button>'
+            ];
+            cats.forEach(function (c) {
+                const esc = escapeHtml(c);
+                const active = indCategory === c ? ' is-active' : '';
+                parts.push('<button type="button" class="cat-chip' + active + '" data-cat-filter="' + esc + '">' + esc + '</button>');
+            });
+            wrap.innerHTML = parts.join('');
+        }
+
+        function renderAds() {
+            ensureIndToolbarBound();
             const box = document.getElementById('adsBox');
-            const visible = ads.filter(ad => isActive(ad) && !isSold(ad) && stockNum(ad) > 0);
+            const toolbar = document.getElementById('listToolbarInd');
+            const pagEl = document.getElementById('indPagination');
+
+            if (!DZ) {
+                box.className = 'empty-state';
+                box.textContent = 'Erro: carregue desapego-common.js.';
+                return;
+            }
+
+            const visible = allAds.filter(ad => isActive(ad) && !isSold(ad) && stockNum(ad) > 0);
             sortAdsByDestaquePrioridade(visible);
+
             if (visible.length === 0) {
+                if (toolbar) {
+                    toolbar.hidden = true;
+                    toolbar.setAttribute('hidden', '');
+                }
+                if (pagEl) {
+                    pagEl.hidden = true;
+                    pagEl.setAttribute('hidden', '');
+                    pagEl.innerHTML = '';
+                }
                 box.className = 'empty-state';
                 box.textContent = 'Nenhum anúncio ativo no momento.';
                 return;
             }
+
+            if (toolbar) {
+                toolbar.hidden = false;
+                toolbar.removeAttribute('hidden');
+            }
+            renderIndCategoryChips(visible);
+
+            const filtered = visible.filter(function (ad) {
+                if (!DZ.adMatchesQuery(ad, indSearchQuery)) return false;
+                if (indCategory && DZ.normalizeCategory(ad) !== indCategory) return false;
+                return true;
+            });
+
+            let totalPages = Math.max(1, Math.ceil(filtered.length / DZ.PAGE_SIZE));
+            indPage = Math.min(Math.max(1, indPage), totalPages);
+            const pageSlice = filtered.slice((indPage - 1) * DZ.PAGE_SIZE, indPage * DZ.PAGE_SIZE);
+
+            if (pagEl) {
+                if (totalPages > 1) {
+                    pagEl.hidden = false;
+                    pagEl.removeAttribute('hidden');
+                    pagEl.innerHTML =
+                        '<button type="button" data-page-delta="-1"' + (indPage <= 1 ? ' disabled' : '') + '>Anterior</button>' +
+                        '<span>Página ' + indPage + ' de ' + totalPages + ' · ' + filtered.length + ' itens</span>' +
+                        '<button type="button" data-page-delta="1"' + (indPage >= totalPages ? ' disabled' : '') + '>Próxima</button>';
+                } else {
+                    pagEl.hidden = true;
+                    pagEl.setAttribute('hidden', '');
+                    pagEl.innerHTML = '';
+                }
+            }
+
+            if (filtered.length === 0) {
+                box.className = 'empty-state';
+                box.textContent = 'Nenhum resultado para essa busca ou categoria.';
+                return;
+            }
+
             box.className = '';
-            box.innerHTML = visible.map(ad => {
+            box.innerHTML = pageSlice.map(ad => {
                 const imgs = orderedGallery(Array.isArray(ad.images) ? ad.images : [], ad.coverIndex);
                 const thumb = imgs[0] || '';
                 const title = escapeHtml(ad.title || 'Anúncio');
-                const price = escapeHtml(formatPrice(ad));
+                const price = DZ && DZ.formatPriceBlockHtml
+                    ? DZ.formatPriceBlockHtml(ad, escapeHtml)
+                    : escapeHtml(formatPrice(ad));
                 const fid = escapeHtml(ad.firebaseId);
+                const cat = escapeHtml(DZ.normalizeCategory(ad));
                 const sn = stockNum(ad);
                 const stockRow = sn > 1
                     ? `<div class="stock-hint stock-hint--many"><span class="stock-qty">${escapeHtml(String(sn))}</span> disponíveis</div>`
@@ -358,6 +696,7 @@
                     <div class="ad-row" data-fid="${fid}">
                         ${thumb ? `<img src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async">` : '<div></div>'}
                         <div>
+                            <div class="ad-cat">${cat}</div>
                             <h3>${title}</h3>
                             <div class="price">${price}</div>
                             ${stockRow}
@@ -372,7 +711,7 @@
 
             box.querySelectorAll('.ad-row').forEach(row => {
                 const id = row.getAttribute('data-fid');
-                const ad = visible.find(a => a.firebaseId === id);
+                const ad = filtered.find(a => a.firebaseId === id);
                 if (!ad) return;
                 row.querySelector('[data-action="link"]').addEventListener('click', () => {
                     const ref = refererInput.value.trim();
@@ -398,14 +737,14 @@
 
         database.ref('ads').on('value', (snap) => {
             const data = snap.val();
-            const ads = [];
+            allAds = [];
             if (data) {
                 Object.keys(data).forEach(key => {
-                    ads.push({ ...data[key], firebaseId: key });
+                    allAds.push({ ...data[key], firebaseId: key });
                 });
-                sortAdsByDestaquePrioridade(ads);
+                sortAdsByDestaquePrioridade(allAds);
             }
-            renderAds(ads);
+            renderAds();
         }, () => {
             const box = document.getElementById('adsBox');
             box.className = 'empty-state';

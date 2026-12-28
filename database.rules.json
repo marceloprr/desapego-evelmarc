@@ -2,7 +2,8 @@
   "rules": {
     "ads": {
       ".read": true,
-      ".write": "auth != null && auth.token.email == 'SUBSTITUA_PELO_SEU_EMAIL@EXEMPLO.COM'"
+      ".write": "auth != null && auth.token.email == 'marceloprr@gmail.com'"
     }
   }
 }
+
